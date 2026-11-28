@@ -13,6 +13,7 @@
        "bluos-controller"
        "brave-browser"
        "calibre"
+       "boringbar/chest/chest"
        "claude"
        "darrylmorley/whatcable/whatcable"
        "devonthink"
