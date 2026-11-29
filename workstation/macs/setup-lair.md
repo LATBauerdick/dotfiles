@@ -8,10 +8,11 @@ lair is a second macOS install on fair's internal disk (MacBook Air M5, FNAL pro
 |---|---|---|
 | `Sync`, `Notes`, `aiws`, `Data` | syncthing folders | `~/Sync`, `~/Notes`, `~/aiws`, `~/Data` |
 | `Databases` | DEVONthink databases + the `DTsync`/`DTPsync` syncthing stores | `~/Databases` |
+| `MyBooks` | syncthing folder (calibre library `MyBooks/MyBooks`, `Books`) — was on the unencrypted `sync` volume until 2026-11-29 | `~/MyBooks`, `~/Books` (into the folder) |
 | `dotfiles` | the one checkout both boots build from | `~/dotfiles` |
 | `syncthing` | syncthing's config, keys and index | `~/Library/Application Support/Syncthing` |
 
-The syncthing folders point at `/share/…` directly — the same path in both boots; the `~` links are for people and scripts. Because the config is shared, **both boots are the one syncthing device `fair`** (`KT7YHD5…`); only one runs at a time, so that is safe, and no peer needs a second device. MyBooks stays on the unencrypted `sync` volume (`/Volumes/sync/MyBooks`), which both boots mount. `~/Applications` is **not** shared: on fair it links to the `apps` volume, on lair it stays in the home, because each boot's Homebrew installs its own casks.
+The syncthing folders point at `/share/…` directly — the same path in both boots; the `~` links are for people and scripts. Because the config is shared, **both boots are the one syncthing device `fair`** (`KT7YHD5…`); only one runs at a time, so that is safe, and no peer needs a second device. MyBooks moved too (A8b), so the unencrypted `sync` volume is left empty. `~/Applications` is **not** shared: on fair it links to the `apps` volume, on lair it stays in the home, because each boot's Homebrew installs its own casks.
 
 Why `/share` and not `/Volumes/share`: the Claude app refuses to trust a repo under `/Volumes`, `/home`, `/net`, … (fstu, 2026-11-02), and `~/aiws` resolves to `/share/aiws`.
 
@@ -143,7 +144,37 @@ brew services start syncthing; sleep 10; syncthing cli show system | grep -m1 my
 for f in default:Sync 3kwz9-vvs4w:Notes aiws:aiws fnaqf-vwtfa:Data zdjao-dvxjy:Databases/DTsync eagjw-fxtkh:Databases/DTPsync; do syncthing cli config folders "${f%%:*}" path set "/share/${f#*:}"; echo "${f%%:*} → $(syncthing cli config folders "${f%%:*}" path get)"; done
 ```
 
-In the web UI (<http://127.0.0.1:8384>) every folder should rescan and settle on **Up to Date** with no local changes listed. MyBooks keeps `/Volumes/sync/MyBooks`.
+In the web UI (<http://127.0.0.1:8384>) every folder should rescan and settle on **Up to Date** with no local changes listed.
+
+### A8b. MyBooks too
+
+It sat on the unencrypted `sync` volume. Before the move, fair's `~/Books`, `~/MyBooks` and calibre's library path pointed at lmini's `/Volumes/syncthing/MyBooks/…`, which does not exist on fair. Quit calibre first.
+
+```bash
+brew services stop syncthing
+```
+
+```bash
+ditto /Volumes/sync/MyBooks /share/MyBooks && echo copied
+```
+
+```bash
+printf '%9s %9s %12s %12s\n' "$(find /Volumes/sync/MyBooks/ | wc -l)" "$(find /share/MyBooks/ | wc -l)" "$(du -sk /Volumes/sync/MyBooks/ | cut -f1)" "$(du -sk /share/MyBooks | cut -f1)"
+```
+
+```bash
+mv /Volumes/sync/MyBooks /Volumes/sync/MyBooks.pre-share; brew services start syncthing; sleep 10; syncthing cli config folders mfgcu-9r6wj path set /share/MyBooks; syncthing cli config folders mfgcu-9r6wj path get
+```
+
+```bash
+ln -sfh /share/MyBooks/Books ~/Books; ln -sfh /share/MyBooks/MyBooks ~/MyBooks; ls -l ~/Books ~/MyBooks
+```
+
+Calibre's library path (Apple's `sed`: GNU sed is first on the PATH):
+
+```bash
+/usr/bin/sed -i '' 's|/Volumes/syncthing/MyBooks|/share/MyBooks|g' ~/Library/Preferences/calibre/global.py.json ~/Library/Preferences/calibre/gui.json; grep -o '"/share/MyBooks[^"]*"' ~/Library/Preferences/calibre/global.py.json | sort -u
+```
 
 ### A9. Check, then clean up later
 
@@ -291,7 +322,7 @@ sudo sh -c 'security find-generic-password -a share -s share -w /Library/Keychai
 ### C5. The links in latb's home
 
 ```bash
-for d in dotfiles aiws Notes Sync Data Databases; do [ -e ~/"$d" ] || ln -s /share/"$d" ~/"$d"; done; ls -l ~ | grep -- '-> /share'
+for d in dotfiles aiws Notes Sync Data Databases; do [ -e ~/"$d" ] || ln -s /share/"$d" ~/"$d"; done; ln -sfh /share/MyBooks/Books ~/Books; ln -sfh /share/MyBooks/MyBooks ~/MyBooks; ls -l ~ | grep -- '-> /share'
 ```
 
 ```bash
