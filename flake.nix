@@ -353,6 +353,21 @@
       };
     };
 
+    # lair: the private second boot on fair's disk (2026-11-29), not MDM-managed;
+    # hostname lair, so `make darwin` picks it via DARWIN_HOSTS (Makefile).
+    darwinConfigurations.lair = mkDarwin {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
+      system = "aarch64-darwin";
+      user   = "latb";
+      dir   =  "/Users/latb";
+      extraModules = [ ./machines/lair-darwin.nix ];
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
+    };
+
     darwinConfigurations.btalmac = mkDarwin {
       nixpkgs = nixpkgs;
       home-manager = home-manager;

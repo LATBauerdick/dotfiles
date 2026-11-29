@@ -14,7 +14,7 @@ MACNAME ?= m1mac
 
 # Macs with their own darwinConfigurations.<hostname> (per-host split,
 # 2026-09-26); every other Mac keeps the shared <MACNAME>.<USER> config.
-DARWIN_HOSTS := lmini
+DARWIN_HOSTS := lmini lair
 # Fermilab Macs keep their MDM hostname mac-<property number>; map it to the
 # per-host config's nickname (case-folded: MDM may set it in upper case)
 NIXNAME_LC := $(shell echo $(NIXNAME) | tr A-Z a-z)

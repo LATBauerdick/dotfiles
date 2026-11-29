@@ -1,0 +1,373 @@
+# Set up lair, the private second boot on fair
+
+lair is a second macOS install on fair's internal disk (MacBook Air M5, FNAL property 149207), next to Fermilab's MDM-managed one, and not enrolled in MDM. Account `latb`, uid **6170** — the same uid as `bauerdic` in the Fermilab boot. Config `darwinConfigurations.lair` (`machines/lair-darwin.nix`). Written 2026-11-29.
+
+**Layout.** Each boot keeps its own home (`/Users/bauerdic`, `/Users/latb`) and its own `~/Library`: iCloud, the keychain and the file-provider databases are per install, and sharing them between two installs is what broke iCloud with the old shared `/home`. Fair's Data volume is FileVault-locked while lair runs, so lair cannot reach anything in bauerdic's home anyway. The data both boots need lives on a third, encrypted volume **`share`**, mounted at **`/share`** by a boot-time daemon in both systems (`machines/share-volume.nix`):
+
+| `/share/…` | what | `~` link in each home |
+|---|---|---|
+| `Sync`, `Notes`, `aiws`, `Data` | syncthing folders | `~/Sync`, `~/Notes`, `~/aiws`, `~/Data` |
+| `Databases` | DEVONthink databases + the `DTsync`/`DTPsync` syncthing stores | `~/Databases` |
+| `dotfiles` | the one checkout both boots build from | `~/dotfiles` |
+| `syncthing` | syncthing's config, keys and index | `~/Library/Application Support/Syncthing` |
+
+The syncthing folders point at `/share/…` directly — the same path in both boots; the `~` links are for people and scripts. Because the config is shared, **both boots are the one syncthing device `fair`** (`KT7YHD5…`); only one runs at a time, so that is safe, and no peer needs a second device. MyBooks stays on the unencrypted `sync` volume (`/Volumes/sync/MyBooks`), which both boots mount. `~/Applications` is **not** shared: on fair it links to the `apps` volume, on lair it stays in the home, because each boot's Homebrew installs its own casks.
+
+Why `/share` and not `/Volumes/share`: the Claude app refuses to trust a repo under `/Volumes`, `/home`, `/net`, … (fstu, 2026-11-02), and `~/aiws` resolves to `/share/aiws`.
+
+Run the blocks one at a time, in Terminal, at the console. Each block is safe to re-run unless it says otherwise.
+
+## Part A — on fair (Fermilab boot, as bauerdic)
+
+### A0. Before you start
+
+The dotfiles commit that adds `share-volume.nix` and `.#lair` must be pushed from lmini. Then on fair:
+
+```bash
+git -C ~/dotfiles pull && ls ~/dotfiles/machines/share-volume.nix
+```
+
+Pick the passphrase for the `share` volume and put it in your password manager. It goes into each boot's System keychain once (A3, C4).
+
+### A1. Mount point /share
+
+```bash
+grep -qx share /etc/synthetic.conf || printf 'share\n' | sudo tee -a /etc/synthetic.conf; cat /etc/synthetic.conf
+```
+
+```bash
+sudo /System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -t; ls -ld /share
+```
+
+If `/share` does not appear, reboot instead.
+
+### A2. The share volume
+
+Encrypted, in the same container as everything else (so it shares the free space). The volume `beta` made this morning stays for lair (Part B).
+
+```bash
+CONT=$(diskutil info / | awk -F': *' '/APFS Container:/{print $2}'); echo "$CONT"      # disk3
+```
+
+```bash
+diskutil apfs addVolume "$CONT" APFS share -passprompt
+```
+
+Enter the passphrase. It mounts at `/Volumes/share` for now.
+
+### A3. Passphrase into the System keychain
+
+Root's default keychain is the System keychain; `-w` last makes it prompt (twice).
+
+```bash
+sudo security add-generic-password -a share -s share -U -w
+```
+
+```bash
+sudo security find-generic-password -a share -s share | grep keychain:      # /Library/Keychains/System.keychain
+```
+
+### A4. fstab, so the volume never lands under /Volumes
+
+```bash
+U=$(diskutil info share | awk '/Volume UUID/{print $3}'); echo "$U"; grep -q "$U" /etc/fstab || echo "UUID=$U /share apfs rw,noauto" | sudo tee -a /etc/fstab; cat /etc/fstab
+```
+
+Write the UUID down: lair needs the same line (C4).
+
+### A5. Mount at /share through the daemon
+
+```bash
+diskutil unmount share; cd ~/dotfiles && make darwin
+```
+
+The switch loads `org.nixos.share-mount`, which unlocks and mounts the volume. Then:
+
+```bash
+mount | grep ' on /share '; cat /Library/Logs/share-mount.log; sudo chown bauerdic /share; ls -ld /share
+```
+
+### A6. Reboot test
+
+```bash
+sudo shutdown -r now
+```
+
+After logging in:
+
+```bash
+mount | grep ' on /share '; tail -3 /Library/Logs/share-mount.log
+```
+
+Do not go on until `/share` comes back by itself.
+
+### A7. Move the data
+
+Quit DEVONthink, Obsidian and the Claude app first; nothing may write to these folders during the copy. Stop syncthing:
+
+```bash
+brew services stop syncthing
+```
+
+Copy (about 150 GB, mostly `Databases`; a copy, not a move — same container, different volume):
+
+```bash
+for d in dotfiles aiws Notes Sync Data Databases; do [ -L ~/"$d" ] && continue; ditto ~/"$d" /share/"$d" && echo "$d copied"; done
+```
+
+Compare entry counts and sizes; every line must match left and right:
+
+```bash
+for d in dotfiles aiws Notes Sync Data Databases; do printf '%-10s %9s %9s %12s %12s\n' "$d" "$(find ~/"$d"/ | wc -l)" "$(find /share/"$d"/ | wc -l)" "$(du -sk ~/"$d"/ | cut -f1)" "$(du -sk /share/"$d" | cut -f1)"; done
+```
+
+Swap the folders for links (the originals stay as `*.pre-share`):
+
+```bash
+for d in dotfiles aiws Notes Sync Data Databases; do [ -L ~/"$d" ] || { mv ~/"$d" ~/"$d".pre-share && ln -s /share/"$d" ~/"$d"; }; done; ls -l ~ | grep -- '-> /share'
+```
+
+Syncthing's config:
+
+```bash
+ST="$HOME/Library/Application Support/Syncthing"; [ -L "$ST" ] || { ditto "$ST" /share/syncthing && mv "$ST" "$ST.pre-share" && ln -s /share/syncthing "$ST"; }; ls -l "$(dirname "$ST")" | grep Syncthing
+```
+
+### A8. Point the syncthing folders at /share
+
+```bash
+brew services start syncthing; sleep 10; syncthing cli show system | grep -m1 myID      # KT7YHD5-…
+```
+
+```bash
+for f in default:Sync 3kwz9-vvs4w:Notes aiws:aiws fnaqf-vwtfa:Data zdjao-dvxjy:Databases/DTsync eagjw-fxtkh:Databases/DTPsync; do syncthing cli config folders "${f%%:*}" path set "/share/${f#*:}"; echo "${f%%:*} → $(syncthing cli config folders "${f%%:*}" path get)"; done
+```
+
+In the web UI (<http://127.0.0.1:8384>) every folder should rescan and settle on **Up to Date** with no local changes listed. MyBooks keeps `/Volumes/sync/MyBooks`.
+
+### A9. Check, then clean up later
+
+- DEVONthink opens every database from `~/Databases`, and its sync runs.
+- The Claude app opens `~/aiws` (it will show as `/share/aiws`). Claude Code files fair's sessions under a new project key, `-share-aiws`; the old `-Users-bauerdic-aiws` one can be merged or left.
+- Hermes still starts (`~/.hermes` links go through `~/Sync`).
+
+After a few days without trouble:
+
+```bash
+trash ~/*.pre-share "$HOME/Library/Application Support/Syncthing.pre-share"
+```
+
+## Part B — install lair (from fair)
+
+### B1. The target volume
+
+```bash
+diskutil rename beta lair; diskutil info lair | grep -E 'Volume Name|FileVault|Mount Point'
+```
+
+### B2. Run the installer
+
+Get the full installer (same version as fair is simplest; a different one works too):
+
+```bash
+softwareupdate --list-full-installers | head -5
+```
+
+```bash
+softwareupdate --fetch-full-installer --full-installer-version 27.2.1
+```
+
+Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lair**. It asks for a volume owner's password — bauerdic's. No Recovery needed. It reboots into lair's Setup Assistant when done.
+
+### B3. Setup Assistant
+
+- fair is registered for Fermilab's automated enrollment, so once lair's setup goes online it will likely show **Remote Management**. Do what worked for ltop on ftop (e.g. stay offline through Setup Assistant).
+- Account: name `latb`. It becomes lair's first admin and volume owner.
+- Apple ID: yours. lair is its own iCloud device; nothing of iCloud is shared with the Fermilab boot.
+- FileVault: on (laptop). Keep its recovery key in your password manager — Fermilab's escrow covers only the Fermilab boot.
+
+To switch boots: hold the power button at startup. Set each boot's default under System Settings › General › Startup Disk.
+
+## Part C — on lair (as latb)
+
+### C0. uid 6170
+
+Same procedure as `setup-fair.md` step 0 — give Terminal Full Disk Access, quit other apps, then:
+
+```bash
+id -u; dscl . -list /Users UniqueID | grep -w 6170      # current uid; the grep must print nothing
+```
+
+```bash
+sudo -s
+```
+
+```bash
+OLD=$(id -u latb); echo $OLD; dscl . -change /Users/latb UniqueID $OLD 6170
+```
+
+```bash
+find /System/Volumes/Data -xdev -user $OLD -exec chown -h 6170 {} +; stat -f %u /Users/latb      # 6170
+```
+
+```bash
+shutdown -r now
+```
+
+After logging in again (silence from the second command is the good result):
+
+```bash
+id -u; find ~ -xdev \( -path ~/Library/Mobile\ Documents -o -path ~/Library/CloudStorage \) -prune -o ! -user 6170 -print 2>/dev/null | head
+```
+
+### C1. Hostname
+
+```bash
+sudo scutil --set ComputerName lair; sudo scutil --set LocalHostName lair; sudo scutil --set HostName lair; hostname -s
+```
+
+`make darwin` picks `.#lair` by this name (`DARWIN_HOSTS` in the Makefile).
+
+### C2. Command Line Tools, Rosetta, Homebrew
+
+```bash
+xcode-select --install          # finish the dialog before going on
+```
+
+```bash
+sudo softwareupdate --install-rosetta --agree-to-license
+```
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+```bash
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+### C3. Nix — its own store, under another name
+
+Fair's encrypted "Nix Store" volume is in the same container, and its daemon unlocks it **by name**. lair's must have a different one:
+
+```bash
+curl -sSf -L https://install.lix.systems/lix | sh -s -- install macos --volume-label "Nix Store lair"
+```
+
+```bash
+diskutil info "Nix Store lair" | grep -E 'Volume Name|Mount Point'; plutil -p /Library/LaunchDaemons/org.nixos.darwin-store.plist | grep unlockVolume
+```
+
+The second line must say `"Nix Store lair"`. Open a new terminal tab and re-run the `brew shellenv` line.
+
+### C4. /share on lair
+
+```bash
+grep -qx share /etc/synthetic.conf || printf 'share\n' | sudo tee -a /etc/synthetic.conf; sudo /System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -t; ls -ld /share
+```
+
+The same passphrase as on fair:
+
+```bash
+sudo security add-generic-password -a share -s share -U -w
+```
+
+The same fstab line as on fair (A4):
+
+```bash
+U=$(diskutil info share | awk '/Volume UUID/{print $3}'); echo "$U"; grep -q "$U" /etc/fstab || echo "UUID=$U /share apfs rw,noauto" | sudo tee -a /etc/fstab; cat /etc/fstab
+```
+
+Mount it once by hand (the dotfiles needed for the daemon are on it):
+
+```bash
+sudo sh -c 'security find-generic-password -a share -s share -w | diskutil apfs unlockVolume share -mountpoint /share -stdinpassphrase'; mount | grep ' on /share '
+```
+
+### C5. The links in latb's home
+
+```bash
+for d in dotfiles aiws Notes Sync Data Databases; do [ -e ~/"$d" ] || ln -s /share/"$d" ~/"$d"; done; ls -l ~ | grep -- '-> /share'
+```
+
+```bash
+ls ~/dotfiles/machines/lair-darwin.nix ~/aiws/CLAUDE.md
+```
+
+### C6. Move stock /etc files aside, first nix-darwin switch
+
+```bash
+for f in /etc/zshrc /etc/bashrc /etc/zshenv; do [ -f "$f" ] && [ ! -L "$f" ] && sudo mv "$f" "$f.before-nix-darwin"; done; ls /etc/*.before-nix-darwin
+```
+
+```bash
+cd ~/dotfiles && sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/master#darwin-rebuild -- switch --flake .#lair
+```
+
+The same traps as on fair (`setup-fair.md` step 6): `/etc/nix/nix.conf` from the installer, casks whose app is already there. From now on it is `make darwin` in `~/dotfiles`.
+
+⚠️ The switch installs DEVONthink. **Do not open it** — see C11.
+
+Then check the daemon took over `/share` and survives a reboot:
+
+```bash
+sudo shutdown -r now
+```
+
+```bash
+mount | grep ' on /share '; tail -3 /Library/Logs/share-mount.log
+```
+
+### C7. Tailscale
+
+Install the standalone app by hand (as on fair): Start at login, Install CLI, Allow local network access, no exit node offered. In the admin console, delete the stale node `lair` (the M2 Air, gone since 2026-10-11) **first**, so the new one gets the plain name; disable key expiry.
+
+### C8. Syncthing — the shared identity
+
+```bash
+ST="$HOME/Library/Application Support/Syncthing"; mkdir -p "$(dirname "$ST")"; [ -e "$ST" ] || ln -s /share/syncthing "$ST"; ls -l "$(dirname "$ST")" | grep Syncthing
+```
+
+```bash
+brew services start syncthing; sleep 10; syncthing cli show system | grep -m1 myID      # KT7YHD5-…, the same as in fair's boot
+```
+
+The web UI must show the same folders at `/share/…`, all Up to Date. If it shows a **new** device ID, stop it at once (`brew services stop syncthing`) — the link is wrong and it made a fresh config.
+
+### C9. ssh key and GitHub
+
+```bash
+ssh-keygen -t ed25519 -C "latb@lair $(date +%Y-%m-%d)"
+```
+
+```bash
+gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
+```
+
+```bash
+gh ssh-key add ~/.ssh/id_ed25519.pub --title "lair ($(date +%Y-%m-%d))"
+```
+
+```bash
+cat ~/.ssh/id_ed25519.pub       # for lmini's authorized_keys and the SSH-key inventory note
+```
+
+### C10. Claude Code
+
+```bash
+cd ~/aiws && claude             # log in
+```
+
+`~/.claude` is per home, so lair's private Claude memory starts empty.
+
+### C11. DEVONthink
+
+The databases in `~/Databases` are the same files fair's boot uses, so lair opens them directly — nothing to seed. Do it with Claude on lmini: open one database first, check its sync store settings, then the rest. lair needs its own DEVONthink licence activation.
+
+### C12. Permissions and defaults (GUI)
+
+As `setup-fair.md` step 15: Finicky as default browser, Karabiner (driver + Input Monitoring), Accessibility for PopClip, LaunchBar, Leader Key, Rex.app opened once. Remote Login off.
+
+## Afterwards (Claude, from lmini)
+
+lair's key into lmini's `authorized_keys` and the SSH-key inventory; fleet catalog row (fair's row gains the lair boot); MEMORY.md hosts table; the `lair` notes in old daily logs mean the M2 Air.

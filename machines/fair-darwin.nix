@@ -19,6 +19,9 @@
 
 { config, pkgs, lib, ... }:
 {
+  # /share, the data volume shared with the second boot lair (2026-11-29)
+  imports = [ ./share-volume.nix ];
+
   # merged with darwin/darwinCasks.nix
   homebrew.casks = [ "claude-code" ];
 }
