@@ -46,6 +46,12 @@ xdg   leaderKey/config.json         leaderKey/config.json
 # herdr reads only config.toml; live, so `herdr server reload-config` picks up
 # edits without a make (and herdr may write to it)
 xdg   herdr/config.toml             herdr/myConfig.toml     live
+# Rex reads only init.lua (plain Lua, no require/dofile); live, so ctrl+a r
+# (client.config.reload) picks up edits without a make. Theme, font and the
+# other UI settings are not here: they live in the app's preferences
+# (com.superlogical.rex, Workspace.* keys), per Mac. Never name the rex binary
+# here: it sits under RexServer/Versions/<n>/, which changes with every update.
+xdg   rex/init.lua                  rex/init.lua            live
 
 # lite only: on nix machines home-manager generates ~/.zshenv itself (hm-session-vars)
 lite  .zshenv                       zsh/zshenv-lite
