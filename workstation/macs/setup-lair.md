@@ -241,6 +241,12 @@ OLD=$(id -u latb); echo $OLD; dscl . -change /Users/latb UniqueID $OLD 6170
 find /System/Volumes/Data -xdev -user $OLD -exec chown -h 6170 {} +; stat -f %u /Users/latb      # 6170
 ```
 
+Primary group 80 (admin), as bauerdic on fair and latb on lmini, so files on `/share` carry the same group from either boot. latb stays in the admin *member list* too (Setup Assistant puts it there; the installer and System Settings only count that list):
+
+```bash
+dscl . -change /Users/latb PrimaryGroupID 20 80; dscl . -read /Users/latb PrimaryGroupID; dscl . -read /Groups/admin GroupMembership
+```
+
 ```bash
 shutdown -r now
 ```
