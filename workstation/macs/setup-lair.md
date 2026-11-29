@@ -57,18 +57,14 @@ Enter the passphrase. It mounts at `/Volumes/share` for now.
 
 ### A3. Passphrase into the System keychain
 
-Root's default keychain is the System keychain — but only with `sudo -H`: plain `sudo` keeps your `HOME`, and the item lands in your login keychain (happened 2026-11-29; remove it with `security delete-generic-password -a share -s share ~/Library/Keychains/login.keychain-db`). `-w` last makes it prompt (twice).
+Name the System keychain explicitly: plain `sudo` keeps your `HOME`, so without a path the item lands in your login keychain (happened 2026-11-29; remove it with `security delete-generic-password -a share -s share ~/Library/Keychains/login.keychain-db`), and root has no default keychain to fall back on. With a keychain path `-w` cannot prompt, so the passphrase is read into a variable first (zsh `read`; kept out of the history):
 
 ```bash
-sudo -H security default-keychain      # /Library/Keychains/System.keychain
+read -rs "P?share passphrase: "; echo; sudo security add-generic-password -a share -s share -U -w "$P" /Library/Keychains/System.keychain; unset P
 ```
 
 ```bash
-sudo -H security add-generic-password -a share -s share -U -w
-```
-
-```bash
-sudo -H security find-generic-password -a share -s share | grep keychain:      # /Library/Keychains/System.keychain
+sudo security find-generic-password -a share -s share /Library/Keychains/System.keychain | grep keychain:      # /Library/Keychains/System.keychain
 ```
 
 ### A4. fstab, so the volume never lands under /Volumes
@@ -270,14 +266,14 @@ The second line must say `"Nix Store lair"`. Open a new terminal tab and re-run 
 grep -qx share /etc/synthetic.conf || printf 'share\n' | sudo tee -a /etc/synthetic.conf; sudo /System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -t; ls -ld /share
 ```
 
-The same passphrase as on fair, into the System keychain (`-H`, see A3):
+The same passphrase as on fair, into the System keychain (see A3):
 
 ```bash
-sudo -H security add-generic-password -a share -s share -U -w
+read -rs "P?share passphrase: "; echo; sudo security add-generic-password -a share -s share -U -w "$P" /Library/Keychains/System.keychain; unset P
 ```
 
 ```bash
-sudo -H security find-generic-password -a share -s share | grep keychain:      # /Library/Keychains/System.keychain
+sudo security find-generic-password -a share -s share /Library/Keychains/System.keychain | grep keychain:      # /Library/Keychains/System.keychain
 ```
 
 The same fstab line as on fair (A4):
@@ -289,7 +285,7 @@ U=$(diskutil info share | awk '/Volume UUID/{print $3}'); echo "$U"; grep -q "$U
 Mount it once by hand (the dotfiles needed for the daemon are on it):
 
 ```bash
-sudo -H sh -c 'security find-generic-password -a share -s share -w | diskutil apfs unlockVolume share -mountpoint /share -stdinpassphrase'; mount | grep ' on /share '
+sudo sh -c 'security find-generic-password -a share -s share -w /Library/Keychains/System.keychain | diskutil apfs unlockVolume share -mountpoint /share -stdinpassphrase'; mount | grep ' on /share '
 ```
 
 ### C5. The links in latb's home

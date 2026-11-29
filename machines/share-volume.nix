@@ -34,7 +34,7 @@ in
   launchd.daemons.share-mount = {
     script = ''
       ${mounted} && exit 0
-      /usr/bin/security find-generic-password -a ${volume} -s ${volume} -w \
+      /usr/bin/security find-generic-password -a ${volume} -s ${volume} -w /Library/Keychains/System.keychain \
         | /usr/sbin/diskutil apfs unlockVolume ${volume} -mountpoint ${mountPoint} -stdinpassphrase \
         || { echo "$(/bin/date) unlock of ${volume} failed"; exit 1; }
       ${mounted} && echo "$(/bin/date) ${volume} mounted on ${mountPoint}"
