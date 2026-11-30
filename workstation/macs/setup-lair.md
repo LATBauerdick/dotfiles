@@ -216,16 +216,18 @@ Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lai
 
 fair is registered for Fermilab's automated enrollment, so lair's Setup Assistant will show **Remote Management**. **Do not** use `workstation/skipmdm.sh` to get past it: that script creates the account by hand with `dscl` (no Secure Token) and touches `.AppleSetupDone` (skips Setup Assistant), which is exactly what left lair with no volume owner on 2026-11-29 — Software Update, FileVault and Startup Security then reject latb's password, and there is no fix from inside lair.
 
-⚠️ **Updated 2026-11-30 (lair, macOS 26) — two earlier assumptions broke:**
-- Apple **removed** the "My computer does not connect to the Internet" option from the Wi-Fi screen, so a laptop with no Ethernet has **no in-UI offline choice**. ("Stay offline through Setup Assistant" no longer has a button.)
-- `skipmdm-nouser.sh`'s host-block (pointing the DEP hosts at `0.0.0.0`) makes Setup Assistant **hang** — it keeps trying to reach the dead host instead of concluding "not enrolled" ("wants to connect to an MDM but doesn't know how"). Host-blocking can't both let Setup Assistant run *and* skip the DEP check, so **do not run `skipmdm-nouser.sh` as-is**.
+⚠️ **Updated 2026-11-30 (lair, macOS 26) — web search clarified why the old method broke:**
+- The **"My computer does not connect to the Internet"** option was removed from Setup Assistant around **macOS 15 Sequoia** (single user report, but it matches lair; Big Sur docs show it working). So the "stay offline" step that worked for ltop on ftop broke with a macOS version bump — it wasn't a mistake.
+- More decisive: Apple states an **erased, ABM-registered Mac requires a network connection to activate**, and the **Remote Management pane cannot be skipped** for a device in Apple Business Manager. A forum user confirmed offline setup only began working **after the org removed the Mac from ABM** (not just from MDM). So on macOS 26 the offline / dead-network trick most likely **won't** fall through to a local setup — it stalls at activation.
+- lair **shares fair's ABM-registered serial**, so the one *supported* fix (ABM removal) would de-manage fair too — not an option.
+- `skipmdm-nouser.sh`'s host-block (DEP hosts → `0.0.0.0`) makes Setup Assistant **hang** on the dead host. **Don't run it as-is.**
 
-Get past Remote Management while keeping a token-holding owner:
+Bypasses, least-bad first — all unofficial, **none verified on macOS 26**, reassess with LATB before repeated install attempts:
 
-1. **Join a network with no path to the internet** — the replacement for the deleted offline option. Reliable: an **iPhone Personal Hotspot with Cellular Data turned OFF** (the Mac associates to the hotspot Wi-Fi, but there's no upstream). The DEP query can't reach Apple, so Setup Assistant should drop into normal account creation and make `latb` a Secure Token owner. *(Not yet verified on macOS 26 — try this first.)*
-2. Belt-and-suspenders: in Recovery, clear the cached activation record under the System volume (`var/db/ConfigurationProfiles/Settings/.cloudConfigHasActivationRecord` and `.cloudConfigRecordFound`) **without** the host-block, so a later boot isn't re-enrolled.
+1. **Block the DEP config hosts at the network/router level** (not `/etc/hosts`, which hangs): on upstream DNS or a firewall, blackhole `iprofiles.apple.com`, `deviceenrollment.apple.com`, `mdmenrollment.apple.com` while leaving Apple **activation** hosts reachable. Setup Assistant activates, the DEP config fetch fails, and it *may* fall through to account creation → `latb` gets a Secure Token. It may instead stall on Remote Management (ABM says the pane can't be skipped), so this is a gamble.
+2. The old `.AppleSetupDone` route (`skipmdm.sh`) reliably skips enrollment but creates **no token owner** — the original bug. Not a fix.
 
-Can't release lair from DEP: it **shares fair's hardware serial**, and that serial is enrolled in Fermilab's ABM — removing it would de-manage fair too.
+If neither works, a token-owning *personal* boot on fair's hardware may not be achievable without Fermilab releasing the serial from ABM (which de-manages fair).
 
 ### B4. Setup Assistant
 
@@ -239,7 +241,7 @@ Can't release lair from DEP: it **shares fair's hardware serial**, and that seri
 sysadminctl -secureTokenStatus latb; diskutil apfs listCryptoUsers /System/Volumes/Data; fdesetup status
 ```
 
-Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install (with `skipmdm.sh`) left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B, this time via B3's no-internet network.
+Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install (with `skipmdm.sh`) left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B, this time via B3's bypass options.
 
 **2026-11-30:** in-place fixes confirmed exhausted. The sole volume owner is the ghost *Installer User* (`BF6F8EF2-…`, no login account, so it cannot authorize `secureTokenOn`), and Recovery **Reset Password** did **not** bootstrap a token for latb. Reinstall per B3 is required.
 
