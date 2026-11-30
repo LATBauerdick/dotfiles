@@ -217,6 +217,14 @@ Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lai
 - Apple ID: yours. lair is its own iCloud device; nothing of iCloud is shared with the Fermilab boot.
 - FileVault: on (laptop). Keep its recovery key in your password manager — Fermilab's escrow covers only the Fermilab boot.
 
+**Check before Part C** — latb must be a volume owner, or Software Update, FileVault and Startup Security will reject its password:
+
+```bash
+sysadminctl -secureTokenStatus latb; diskutil apfs listCryptoUsers /System/Volumes/Data; fdesetup status
+```
+
+Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B.
+
 To switch boots: hold the power button at startup. Set each boot's default under System Settings › General › Startup Disk.
 
 ## Part C — on lair (as latb)
