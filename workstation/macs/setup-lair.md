@@ -216,10 +216,16 @@ Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lai
 
 fair is registered for Fermilab's automated enrollment, so lair's Setup Assistant will show **Remote Management**. **Do not** use `workstation/skipmdm.sh` to get past it: that script creates the account by hand with `dscl` (no Secure Token) and touches `.AppleSetupDone` (skips Setup Assistant), which is exactly what left lair with no volume owner on 2026-11-29 — Software Update, FileVault and Startup Security then reject latb's password, and there is no fix from inside lair.
 
-Two ways through, both of which keep a token-holding owner:
+⚠️ **Updated 2026-11-30 (lair, macOS 26) — two earlier assumptions broke:**
+- Apple **removed** the "My computer does not connect to the Internet" option from the Wi-Fi screen, so a laptop with no Ethernet has **no in-UI offline choice**. ("Stay offline through Setup Assistant" no longer has a button.)
+- `skipmdm-nouser.sh`'s host-block (pointing the DEP hosts at `0.0.0.0`) makes Setup Assistant **hang** — it keeps trying to reach the dead host instead of concluding "not enrolled" ("wants to connect to an MDM but doesn't know how"). Host-blocking can't both let Setup Assistant run *and* skip the DEP check, so **do not run `skipmdm-nouser.sh` as-is**.
 
-1. **Stay offline through Setup Assistant** (what worked for ltop on ftop). With no network, the DEP check can't run, so no Remote Management screen, and Setup Assistant creates `latb` as a proper Secure Token owner. Simplest — try this first.
-2. **If it still forces enrollment:** in Recovery, Terminal, run `workstation/skipmdm-nouser.sh` → *Autoypass on Recovery*, then reboot. It blocks the MDM/DEP hosts and removes the activation record but, unlike `skipmdm.sh`, creates **no user** and leaves `.AppleSetupDone` alone — so Setup Assistant still runs and makes the owner account.
+Get past Remote Management while keeping a token-holding owner:
+
+1. **Join a network with no path to the internet** — the replacement for the deleted offline option. Reliable: an **iPhone Personal Hotspot with Cellular Data turned OFF** (the Mac associates to the hotspot Wi-Fi, but there's no upstream). The DEP query can't reach Apple, so Setup Assistant should drop into normal account creation and make `latb` a Secure Token owner. *(Not yet verified on macOS 26 — try this first.)*
+2. Belt-and-suspenders: in Recovery, clear the cached activation record under the System volume (`var/db/ConfigurationProfiles/Settings/.cloudConfigHasActivationRecord` and `.cloudConfigRecordFound`) **without** the host-block, so a later boot isn't re-enrolled.
+
+Can't release lair from DEP: it **shares fair's hardware serial**, and that serial is enrolled in Fermilab's ABM — removing it would de-manage fair too.
 
 ### B4. Setup Assistant
 
@@ -233,7 +239,9 @@ Two ways through, both of which keep a token-holding owner:
 sysadminctl -secureTokenStatus latb; diskutil apfs listCryptoUsers /System/Volumes/Data; fdesetup status
 ```
 
-Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install (with `skipmdm.sh`) left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B, this time via B3 above (offline, or `skipmdm-nouser.sh`).
+Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install (with `skipmdm.sh`) left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B, this time via B3's no-internet network.
+
+**2026-11-30:** in-place fixes confirmed exhausted. The sole volume owner is the ghost *Installer User* (`BF6F8EF2-…`, no login account, so it cannot authorize `secureTokenOn`), and Recovery **Reset Password** did **not** bootstrap a token for latb. Reinstall per B3 is required.
 
 To switch boots: hold the power button at startup. Set each boot's default under System Settings › General › Startup Disk.
 
