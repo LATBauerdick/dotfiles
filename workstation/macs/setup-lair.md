@@ -208,11 +208,21 @@ softwareupdate --list-full-installers | head -5
 softwareupdate --fetch-full-installer --full-installer-version 27.2.1
 ```
 
-Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lair**. It asks for a volume owner's password — bauerdic's. No Recovery needed. It reboots into lair's Setup Assistant when done.
+Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lair**. It asks for a volume owner's password — bauerdic's. It reboots into lair's Setup Assistant when done.
 
-### B3. Setup Assistant
+⚠️ On 2026-11-29 this installer, run from fair's Fermilab boot, demanded bauerdic's **smartcard PIN** and rejected it (and installing onto a fresh volume behaved the same). If that happens, **install from Recovery** instead: hold the power button → Options, sign in as bauerdic with a *password* (stop if it asks for a PIN), choose Reinstall macOS onto the lair volume.
 
-- fair is registered for Fermilab's automated enrollment, so once lair's setup goes online it will likely show **Remote Management**. Do what worked for ltop on ftop (e.g. stay offline through Setup Assistant).
+### B3. Get past Remote Management without breaking volume ownership
+
+fair is registered for Fermilab's automated enrollment, so lair's Setup Assistant will show **Remote Management**. **Do not** use `workstation/skipmdm.sh` to get past it: that script creates the account by hand with `dscl` (no Secure Token) and touches `.AppleSetupDone` (skips Setup Assistant), which is exactly what left lair with no volume owner on 2026-11-29 — Software Update, FileVault and Startup Security then reject latb's password, and there is no fix from inside lair.
+
+Two ways through, both of which keep a token-holding owner:
+
+1. **Stay offline through Setup Assistant** (what worked for ltop on ftop). With no network, the DEP check can't run, so no Remote Management screen, and Setup Assistant creates `latb` as a proper Secure Token owner. Simplest — try this first.
+2. **If it still forces enrollment:** in Recovery, Terminal, run `workstation/skipmdm-nouser.sh` → *Autoypass on Recovery*, then reboot. It blocks the MDM/DEP hosts and removes the activation record but, unlike `skipmdm.sh`, creates **no user** and leaves `.AppleSetupDone` alone — so Setup Assistant still runs and makes the owner account.
+
+### B4. Setup Assistant
+
 - Account: name `latb`. It becomes lair's first admin and volume owner.
 - Apple ID: yours. lair is its own iCloud device; nothing of iCloud is shared with the Fermilab boot.
 - FileVault: on (laptop). Keep its recovery key in your password manager — Fermilab's escrow covers only the Fermilab boot.
@@ -223,7 +233,7 @@ Open *Install macOS* from `/Applications`, choose **Show All Disks**, pick **lai
 sysadminctl -secureTokenStatus latb; diskutil apfs listCryptoUsers /System/Volumes/Data; fdesetup status
 ```
 
-Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B.
+Want: token ENABLED, latb's GeneratedUID listed as a Volume Owner, FileVault On. On 2026-11-29 the first install (with `skipmdm.sh`) left only an *Installer User* as owner (latb: no token, FileVault Off, `sysadminctl -secureTokenOn` refused with "No existing SEP credential") — there is no fix from inside lair; erase the lair volume and redo Part B, this time via B3 above (offline, or `skipmdm-nouser.sh`).
 
 To switch boots: hold the power button at startup. Set each boot's default under System Settings › General › Startup Disk.
 
