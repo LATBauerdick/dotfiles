@@ -309,3 +309,34 @@ sudo shutdown -r now
 - Rex: open Rex.app once (registers its launchd server)
 - App Store apps: see step 16
 - Remote Login: leave it off (the Tailscale app cannot serve Tailscale SSH; fair is maintained from a Claude session on fair)
+
+## 16. App Store apps
+
+Not declarative (`homebrew.masApps` is off in `darwin.nix`). This is what lmini has from the App Store, read from the apps' store receipts on 2026-11-24; install what fair needs. `mas` came with the switch; the App Store must be signed in first.
+
+With known ids:
+
+```bash
+mas install 937984704   # Amphetamine
+mas install 1055511498  # Day One
+mas install 775737590   # iA Writer
+mas install 1136220934  # Infuse
+mas install 1464122853  # NextDNS
+mas install 6720708363  # Obsidian Web Clipper
+mas install 1529448980  # Reeder
+mas install 1491071483  # Tot
+```
+
+Also on lmini, ids not recorded — install from the App Store's account page (Purchased), or look one up with `mas search "<name>"`:
+
+- Apple Creator Studio: Keynote, Pages, Numbers, Pixelmator Pro, Final Cut Pro, Logic Pro, MainStage, Motion (lmini's are the "… Creator Studio" editions; the plain Numbers `361304891` and Pixelmator Pro `6746662575` in `restore-lmini.md` are the older ones)
+- Microsoft PowerPoint
+- Kagi for Safari
+- Reeder Classic
+- Screens 5
+- BitPerfect
+- forScore
+- Brother iPrint&Scan
+- MainStage (the plain edition, next to the Creator Studio one)
+
+To see what fair already has: `mas list`.
