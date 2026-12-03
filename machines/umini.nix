@@ -352,6 +352,18 @@ in {
     "zfs.zfs_arc_max=6442450944"
   ];
 
+  # Compressed swap in RAM ahead of the 4 G /.swapfile (hardware/umini.nix).
+  # On 2026-12-03 the file was 3.4 G full of idle Jellyfin/Roon pages with
+  # memory PSI at 0 — parked, not thrashing — but close to OOM headroom.
+  # zstd packs such pages ~3:1, so a 4 G zram device (25 % of 16) costs at
+  # most ~1.3 G of RAM when full. Priority 5 beats the file's -2, so the file
+  # is only the overflow.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25;
+  };
+
   systemd.services = aliasUnits // {
    console-blank = {
     description = "Console blanking and DPMS powerdown on tty1";
