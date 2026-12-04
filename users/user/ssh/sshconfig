@@ -11,6 +11,16 @@ AddKeysToAgent yes
 # Every machine has its own key, registered on GitHub (2026-10-19), so no agent
 # forwarding: a forwarded agent lets root on the far host sign with your key.
 
+# Rex ssh guard (copied from the package's ssh_config.d/50-rex.conf, 2026-12-04).
+# A Rex terminal sets TERM=xterm-rex, which most hosts can't look up; announce
+# xterm-256color instead, except to hosts listed in ~/.config/rex/terminfo-hosts.
+# Inert outside a Rex terminal. Lives here because this file is a plain dotfile
+# link on every machine, so the Rex home-manager module can't add it through
+# programs.ssh (umini sets programs.rex.sshGuard = false for that reason).
+# Must stay above any other SetEnv: ssh takes the first value it sees.
+Match exec "/bin/sh -c '[ x$TERM = xxterm-rex ] && ! grep -qxF -- %h ~/.config/rex/terminfo-hosts 2>/dev/null'"
+    SetEnv TERM=xterm-256color
+
 Host wde
 HostName 116.203.126.183
   User latb

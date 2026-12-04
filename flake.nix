@@ -196,6 +196,9 @@
       extraModules = [{
         home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
         home-manager.users.latb.services.rex.enable = true;
+        # The ssh guard is in users/user/ssh/sshconfig (a plain dotfile link,
+        # not programs.ssh), so the module's own copy is off.
+        home-manager.users.latb.programs.rex.sshGuard = false;
       }];
     };
 
