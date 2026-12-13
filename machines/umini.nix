@@ -32,6 +32,11 @@ let
   calibreWebEnable = true; # since 2026-10-30, read-only view of the MyBooks library
   calibreLibrary = "/sync/mybooks/MyBooks/MyBooks";
   roonEnable = true; # Roon subscription renewed 2026-11-14; state in /var/lib/roon-server
+  # Lyrion Music Server (nixpkgs still calls it slimserver), 2026-12-13: trial as
+  # Roon's successor for the Pi/Squeezelite players and the Transporter. Web UI
+  # and JSON-RPC on :9000, players on 3483 (both already open below). State in
+  # /var/lib/slimserver. Media folders and the TIDAL plugin are set in its web UI.
+  lyrionEnable = true;
   krb5Enable = true;
   tailscaleEnable = true;
   tailscaleRoutingServer = true; # since the 2026-10-04 cutover; upro is off
@@ -383,6 +388,8 @@ in {
    # cache (peak 7.4 G). On 2026-10-10 that plus a seed swapped umini to a
    # standstill. MemoryHigh is soft: the kernel reclaims deluged first, no kill.
    deluged.serviceConfig.MemoryHigh = lib.mkIf delugeEnable "2G";
+   # same soft cap for Lyrion: a library scan can grow, and umini is memory-bound
+   slimserver.serviceConfig.MemoryHigh = lib.mkIf lyrionEnable "1G";
    # calibre-web must never write metadata.db: the desktop calibre on a Mac
    # owns it and syncthing would turn a second writer into conflict copies.
    # The files are latb 644, so the calibre-web user can't write anyway; this
@@ -462,7 +469,7 @@ in {
     openFirewall = roonEnable;
   };
 
-  services.slimserver.enable = false;
+  services.slimserver.enable = lyrionEnable;
 
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
       "roon-server"
