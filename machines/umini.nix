@@ -390,6 +390,10 @@ in {
    deluged.serviceConfig.MemoryHigh = lib.mkIf delugeEnable "2G";
    # same soft cap for Lyrion: a library scan can grow, and umini is memory-bound
    slimserver.serviceConfig.MemoryHigh = lib.mkIf lyrionEnable "1G";
+   # "Restart server" in Lyrion's web page (asked for after every plugin
+   # install) just exits; without this the server stayed down (2026-12-13).
+   slimserver.serviceConfig.Restart = lib.mkIf lyrionEnable "always";
+   slimserver.serviceConfig.RestartSec = lib.mkIf lyrionEnable 3;
    # calibre-web must never write metadata.db: the desktop calibre on a Mac
    # owns it and syncthing would turn a second writer into conflict copies.
    # The files are latb 644, so the calibre-web user can't write anyway; this
