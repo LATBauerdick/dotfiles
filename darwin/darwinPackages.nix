@@ -13,9 +13,8 @@ let systemPackages = with pkgs; [
           (pkgs.iosevka-bin.override { variant = "SGr-IosevkaTerm"; })
           # "Iosevka Nerd Font" / "… Mono" for Rex, which lists only installed fonts
           pkgs.nerd-fonts.iosevka
-          # "OpenMono" (OpenCode's Iosevka build); not in nixpkgs, local package
-          (pkgs.callPackage ../pkgs/openmono.nix { })
-          # "OpenMono Nerd": the same with Nerd Fonts icons, the one for terminals
+          # "OpenMono Nerd": OpenCode's Iosevka build with Nerd Fonts icons; not in
+          # nixpkgs, local package (variant "" would add plain OpenMono, 90 styles)
           (pkgs.callPackage ../pkgs/openmono.nix { variant = "Nerd"; })
           # pkgs.nerd-fonts.lekton
           # pkgs.nerd-fonts.jetbrains-mono
