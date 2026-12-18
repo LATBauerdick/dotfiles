@@ -16,6 +16,10 @@ let systemPackages = with pkgs; [
           # "OpenMono Nerd": OpenCode's Iosevka build with Nerd Fonts icons; not in
           # nixpkgs, local package (variant "" would add plain OpenMono, 90 styles)
           (pkgs.callPackage ../pkgs/openmono.nix { variant = "Nerd"; })
+          # "iA Writer Mono S" / "Duo S" / "Quattro S" (static cuts, from GitHub)
+          (pkgs.callPackage ../pkgs/ia-writer-fonts.nix { })
+          # "Minion Pro": licensed, not in git; needs the zip in the store (see file)
+          (pkgs.callPackage ../pkgs/minion-pro.nix { })
           # pkgs.nerd-fonts.lekton
           # pkgs.nerd-fonts.jetbrains-mono
     ];
