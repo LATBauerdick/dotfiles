@@ -46,8 +46,19 @@ DETACHED := $(if $(filter $(DETACHED_HOSTS),$(NIXNAME)),systemd-run --unit=nixos
 # (no commas inside $(if …) — make would read them as argument separators)
 DETACHED_HINT := $(if $(DETACHED),@echo "detached rebuild - if this ssh session drops: reconnect and run   journalctl -fu nixos-rebuild-$(NIXNAME)",@:)
 
+# Licensed fonts are not in this (public) repo: their packages use requireFile,
+# so each zip must be in the nix store before the build. They live in syncthing;
+# --add-fixed is idempotent. A missing zip only warns here — the build then
+# stops with the package's own message.
+FONTS_DIR ?= $(HOME)/Sync/_software/fonts
+STORE_FONTS := minion-pro-font.zip
+ADD_FONTS = @for f in $(STORE_FONTS); do \
+	  if [ -f "$(FONTS_DIR)/$$f" ]; then nix-store --add-fixed sha256 "$(FONTS_DIR)/$$f" >/dev/null; \
+	  else echo "warning: $(FONTS_DIR)/$$f missing - its font package will not build" >&2; fi; done
+
 darwin:
 	$(NO_INTEL_MAC)
+	$(ADD_FONTS)
 	sudo darwin-rebuild switch --flake ".#$(DARWIN_TARGET)"
 
 # The same configs without nix (users/user/links.txt), CLI tools via mise.

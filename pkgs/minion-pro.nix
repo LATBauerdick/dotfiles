@@ -1,8 +1,7 @@
 # Adobe Minion Pro (all optical sizes: Caption, Subhead, Display; Cond widths).
 # Commercial font and this repo is public, so the zip is NOT in git: requireFile
-# pins its hash and each Mac adds the zip to its nix store once, before `make darwin`:
-#   nix-store --add-fixed sha256 minion-pro-font.zip
-# The zip (2015, 9.2 MB) is kept in ~/aiws/minion-pro-font.zip.
+# pins its hash and `make darwin` adds the zip to the nix store first, from
+# ~/Sync/_software/fonts/minion-pro-font.zip (syncthing; 2015, 9.2 MB).
 { lib, stdenvNoCC, requireFile, unzip }:
 
 stdenvNoCC.mkDerivation {
@@ -14,7 +13,7 @@ stdenvNoCC.mkDerivation {
     hash = "sha256-2iXK/LePvuwMCNzeBCm53z1h5IlBrvFlz/QZ6et6Mow=";
     message = ''
       Minion Pro is licensed and not fetched. Add the zip to the nix store:
-        nix-store --add-fixed sha256 ~/aiws/minion-pro-font.zip
+        nix-store --add-fixed sha256 ~/Sync/_software/fonts/minion-pro-font.zip
     '';
   };
 
