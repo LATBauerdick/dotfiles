@@ -15,6 +15,8 @@ let systemPackages = with pkgs; [
           pkgs.nerd-fonts.iosevka
           # "OpenMono" (OpenCode's Iosevka build); not in nixpkgs, local package
           (pkgs.callPackage ../pkgs/openmono.nix { })
+          # "OpenMono Nerd": the same with Nerd Fonts icons, the one for terminals
+          (pkgs.callPackage ../pkgs/openmono.nix { variant = "Nerd"; })
           # pkgs.nerd-fonts.lekton
           # pkgs.nerd-fonts.jetbrains-mono
     ];
