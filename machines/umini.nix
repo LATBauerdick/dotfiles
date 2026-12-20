@@ -120,9 +120,15 @@ in {
     firewall.allowedTCPPorts = [ 53 3389 9000 3483 32400 55000 55002 3000 ];
     firewall.allowedTCPPortRanges = [ { from = 9330; to = 9339; }
                                       { from = 30000; to = 30010; }
+# Lyrion's ShairTunes2W plugin (2026-12-19): every Squeezelite player is an
+# AirPlay target. Its RTSP/RTP ports are ephemeral unless the plugin's
+# "port base" is set; it is set to 6000 (range 100) in Lyrion's settings.
+                                      { from = 6000; to = 6099; }
     ];
-# open firewall ports for mosh
-    firewall.allowedUDPPortRanges = [ { from = 60001; to = 61000; } ];
+# open firewall ports for mosh; 6000-6099 for ShairTunes2W's audio (see above)
+    firewall.allowedUDPPortRanges = [ { from = 60001; to = 61000; }
+                                      { from = 6000; to = 6099; }
+    ];
     firewall.allowedUDPPorts = [ 53 137 1383 3483 55000 9003 ];
   };
 
