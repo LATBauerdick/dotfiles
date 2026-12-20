@@ -480,6 +480,14 @@ in {
   };
 
   services.slimserver.enable = lyrionEnable;
+  # ShairTunes2W (AirPlay into Lyrion, 2026-12-19) runs a prebuilt helper,
+  # Bin/shairport_helper-linux-x86_64, that dlopens libssl/libcrypto. Its "-static"
+  # build cannot load them at all ("Cannot load SSL libraries"); the dynamic one
+  # needs a loader at /lib64 and OpenSSL where it can find them: nix-ld gives both.
+  programs.nix-ld = lib.mkIf lyrionEnable {
+    enable = true;
+    libraries = [ pkgs.openssl ];
+  };
 
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
       "roon-server"
