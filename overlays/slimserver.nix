@@ -19,5 +19,9 @@ slimserver = super.slimserver.overrideAttrs (old: {
       rev = "6d68cd9a59139bb5ac84357d99c4785de4615fd3";
       hash = "sha256-FSZP6CYUv2pCIrOpDzqp2PPKumyewMecqmtVxemF4cw=";
     };
+  # ShairTunes2W (AirPlay into Lyrion, 2026-12-19) needs Crypt::PK::RSA. It tries the
+  # system's first; its bundled CryptX.so stops at perl 5.40 and fails on 5.42
+  # ("Attempt to reload CryptX.pm aborted"). Keep this when the 9.2 pin above goes.
+  buildInputs = old.buildInputs ++ [ super.perlPackages.CryptX ];
   });
 }
