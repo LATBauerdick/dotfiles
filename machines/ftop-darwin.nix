@@ -24,17 +24,22 @@ in
   # No KeepAlive, as in Lima's: `limactl stop uvm` stays stopped. Start again with
   #   sudo launchctl kickstart system/org.nixos.lima-uvm
   # A `make darwin` that brings a new Lima restarts the VM.
+  #
+  # /home is not there yet when launchd starts this (2026-12-22: "Unable to create
+  # stdout directory … Read-only file system", exit 78, no second try). So no path
+  # under it in serviceConfig: the script waits for it and opens the log itself.
   launchd.daemons.lima-uvm = {
     script = ''
+      until [ -d ${vmDir} ]; do /bin/sleep 1; done
+      cd ${vmDir} || exit 1
+      exec >>lima-uvm.log 2>&1
+      echo "$(/bin/date) starting uvm"
       exec ${pkgs.lima}/bin/limactl start uvm --foreground
     '';
     serviceConfig = {
       UserName = "bauerdic";
       RunAtLoad = true;
-      ExitTimeOut = 90; # time for NixOS to shut down (default 20 s, then SIGKILL)
-      WorkingDirectory = vmDir;
-      StandardOutPath = "${vmDir}/launchd.stdout.log";
-      StandardErrorPath = "${vmDir}/launchd.stderr.log";
+      ExitTimeOut = 60; # time for NixOS to shut down; launchd allows no more
     };
   };
 
