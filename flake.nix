@@ -132,7 +132,13 @@
       home-manager = home-manager;
       system = "aarch64-linux";
       user   = "latb";
-      extraModules = [ limainit.nixosModules.lima ];
+      extraModules = [ limainit.nixosModules.lima {
+        # Personal Rex server as the systemd user unit `rex`, as on umini below;
+        # machines/lima.nix sets linger, so it runs from boot.
+        home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
+        home-manager.users.latb.services.rex.enable = true;
+        home-manager.users.latb.programs.rex.sshGuard = false;
+      }];
       extraSpecialArgs = { # pass arguments
         withGUI = false;
         isDesktop = true;
