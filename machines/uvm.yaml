@@ -2,8 +2,7 @@
 #   limactl validate ~/dotfiles/machines/uvm.yaml
 #   limactl start --name=uvm ~/dotfiles/machines/uvm.yaml
 # Nothing here names a particular Mac: ~ is the home of the user who starts it.
-# Run one copy at a time. The one on ftop was created as `lima` (2026-12-21), so
-# limactl there still calls it that; only limactl sees that name.
+# Run one copy at a time.
 minimumLimaVersion: "2.2.0"
 
 vmType: "vz"
