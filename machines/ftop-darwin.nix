@@ -34,6 +34,12 @@ in
   # refuses to start ("vz driver is running but host agent is not", 2026-12-22);
   # so they are removed unless that process is uvm's host agent. Lima 2.3 has a
   # recovery of its own.
+  #
+  # Restarting the Mac with uvm running cuts it off, whatever is set here: macOS
+  # ends the VM's own process (com.apple.Virtualization.VirtualMachine) within
+  # milliseconds of the SIGTERM to this service (2026-12-22, unified log), so no
+  # shutdown over ssh or newer Lima gets there in time. Before a planned restart:
+  #   limactl stop uvm
   launchd.daemons.lima-uvm = {
     script = ''
       until [ -d ${vmDir} ]; do /bin/sleep 1; done
@@ -52,7 +58,7 @@ in
     serviceConfig = {
       UserName = "bauerdic";
       RunAtLoad = true;
-      ExitTimeOut = 60; # time for NixOS to shut down; launchd allows no more
+      ExitTimeOut = 60; # for `make darwin` and bootout; launchd allows no more
     };
   };
 
