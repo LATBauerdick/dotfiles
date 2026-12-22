@@ -1,5 +1,5 @@
-# lima: headless NixOS VM for Claude Code (and later clutter) on whichever Apple
-# Silicon Mac runs it; pilot on ftop, 2026-12-21. The Mac side is lima.yaml.
+# uvm: headless NixOS VM for Claude Code (and later clutter) on whichever Apple
+# Silicon Mac runs it; pilot on ftop, 2026-12-21. The Mac side is uvm.yaml.
 # Plan: ~/Notes/Claude/2026-12-21-nixos-vm-on-ftop-pilot-plan.md
 #
 # Rebuild with `make switch`, not a bare `nixos-rebuild switch`: that unmounts the
@@ -7,7 +7,7 @@
 # about a second, so stop whatever works in them first.
 { pkgs, ... }:
 let
-  hostname = "lima";
+  hostname = "uvm";
 in {
   system.stateVersion = "26.05"; # release of the image it was installed from
 

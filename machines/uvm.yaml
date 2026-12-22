@@ -1,8 +1,9 @@
-# Mac side of the NixOS VM `lima` (guest: machines/lima.nix, hardware/lima.nix).
-#   limactl validate ~/dotfiles/machines/lima.yaml
-#   limactl start --name=lima ~/dotfiles/machines/lima.yaml
+# Mac side of the NixOS VM `uvm` (guest: machines/uvm.nix, hardware/uvm.nix).
+#   limactl validate ~/dotfiles/machines/uvm.yaml
+#   limactl start --name=uvm ~/dotfiles/machines/uvm.yaml
 # Nothing here names a particular Mac: ~ is the home of the user who starts it.
-# Run one copy at a time.
+# Run one copy at a time. The one on ftop was created as `lima` (2026-12-21), so
+# limactl there still calls it that; only limactl sees that name.
 minimumLimaVersion: "2.2.0"
 
 vmType: "vz"

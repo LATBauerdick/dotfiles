@@ -72,11 +72,11 @@ home-manager:
 	# rm -rf /nix/var/nix/profiles/per-user/${USER}/profile
 	./result/activate
 
-# lima only: a switch puts NixOS's own /etc/fstab back and so unmounts the Mac's
+# uvm (Lima VM) only: a switch puts NixOS's own /etc/fstab back and so unmounts the Mac's
 # folders, which lima-init had added; running it again remounts them (also when
 # the switch failed). The folders are gone for about a second: stop anything
 # working in them first.
-REMOUNT := $(if $(filter lima,$(NIXNAME)),; rc=$$?; sudo systemctl restart lima-init; exit $$rc,)
+REMOUNT := $(if $(filter uvm,$(NIXNAME)),; rc=$$?; sudo systemctl restart lima-init; exit $$rc,)
 
 switch:
 	$(DETACHED_HINT)

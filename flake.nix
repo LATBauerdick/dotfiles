@@ -27,7 +27,7 @@
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
 
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    # Same tag as the image in machines/lima.yaml; move both together.
+    # Same tag as the image in machines/uvm.yaml; move both together.
     limainit.url = "github:nixos-lima/nixos-lima/v0.2.2";
 
     # Rex (superlogical.com/rex/docs/linux/installation.md, "Nix and NixOS"):
@@ -125,16 +125,16 @@
     # non-system suffixed items should go here
     overlay = localOverlay;
 
-    # Headless VM under Lima on an Apple Silicon Mac; Mac side machines/lima.yaml.
-    # Rebuild with `make switch`, see machines/lima.nix.
-    nixosConfigurations.lima = mkMachine "lima" {
+    # Headless VM under Lima on an Apple Silicon Mac; Mac side machines/uvm.yaml.
+    # Rebuild with `make switch`, see machines/uvm.nix.
+    nixosConfigurations.uvm = mkMachine "uvm" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;
       system = "aarch64-linux";
       user   = "latb";
       extraModules = [ limainit.nixosModules.lima {
         # Personal Rex server as the systemd user unit `rex`, as on umini below;
-        # machines/lima.nix sets linger, so it runs from boot.
+        # machines/uvm.nix sets linger, so it runs from boot.
         home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
         home-manager.users.latb.services.rex.enable = true;
         home-manager.users.latb.programs.rex.sshGuard = false;
