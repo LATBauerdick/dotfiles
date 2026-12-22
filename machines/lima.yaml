@@ -1,37 +1,49 @@
+# Mac side of the NixOS VM `lima` (guest: machines/lima.nix, hardware/lima.nix).
+#   limactl validate ~/dotfiles/machines/lima.yaml
+#   limactl start --name=lima ~/dotfiles/machines/lima.yaml
+# Nothing here names a particular Mac: ~ is the home of the user who starts it.
+# Run one copy at a time.
+minimumLimaVersion: "2.2.0"
+
+vmType: "vz"
 arch: "aarch64"
-
 images:
-  - location: "./nixos.qcow2"
+  - location: "https://github.com/nixos-lima/nixos-lima/releases/download/v0.2.2/nixos-lima-v0.2.2-aarch64.qcow2"
     arch: "aarch64"
-  - location: "./imgs/nixos-x86.img"
-    arch: "x86_64"
+    digest: "sha512:bfcb703cdbad28cfd27438dc009408a859f3c4f575d3598d9627ea712c66128e0fa015de2010ce42bb724abc49f45029a4fc81891fb1a04c567378a6fdf31903"
 
-cpus: 6
-memory: "6GiB"
+cpus: 8
+memory: "12GiB"
+disk: "60GiB"
 
+user:
+  name: "latb"
+  uid: 6170
+  home: "/home/latb"
+
+# Only these folders, never the whole home: this list is the VM's boundary.
+mountType: "virtiofs"
 mounts:
-- location: "~"
-  writable: true
-  9p:
-    # Try choosing "mmap" or "none" if you see a stability issue with the default "fscache".
-    cache: "mmap"
-- location: "/Volumes/Syncthing"
-  mountPoint: "/mnt/syncthing"
-  writable: true
-  9p:
-    cache: "mmap"
-- location: "/tmp/lima"
-  writable: true
-  9p:
-    cache: "mmap"
-
-mountType: "9p"
+  - location: "~/Notes"
+    mountPoint: "/home/latb/Notes"
+    writable: true
+  - location: "~/aiws"
+    mountPoint: "/home/latb/aiws"
+    writable: true
+  - location: "~/Sync/clutter"
+    mountPoint: "/home/latb/Sync/clutter"
+    writable: true
 
 ssh:
-  # This allows access to GitHub, etc.
-  forwardAgent: true
+  forwardAgent: false
+
+portForwards:
+  # keep the guest's DHCP client port off the Mac (nixos-lima issue 50)
+  - proto: "udp"
+    guestPort: 68
+    guestIP: "0.0.0.0"
+    ignore: true
 
 containerd:
   system: false
   user: false
-

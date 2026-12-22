@@ -76,6 +76,10 @@ switch:
 	$(DETACHED_HINT)
 	sudo $(DETACHED) nixos-rebuild switch --flake ".#${NIXNAME}" $(NIXOS_FLAGS)
 
+# Takes effect at the next boot; the way to rebuild the Lima VM (machines/lima.nix)
+boot:
+	sudo nixos-rebuild boot --flake ".#${NIXNAME}" $(NIXOS_FLAGS)
+
 test:
 	$(DETACHED_HINT)
 	sudo $(DETACHED) nixos-rebuild test --flake ".#${NIXNAME}" $(NIXOS_FLAGS)

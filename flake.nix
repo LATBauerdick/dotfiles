@@ -27,7 +27,8 @@
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
 
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    limainit.url = "github:nixos-lima/nixos-lima";
+    # Same tag as the image in machines/lima.yaml; move both together.
+    limainit.url = "github:nixos-lima/nixos-lima/v0.2.2";
 
     # Rex (superlogical.com/rex/docs/linux/installation.md, "Nix and NixOS"):
     # the vendor's flake, packaging the release binary. Linux servers only;
@@ -124,31 +125,18 @@
     # non-system suffixed items should go here
     overlay = localOverlay;
 
-    nixosConfigurations.lima = nixpkgs.lib.nixosSystem {
-# nixos-rebuild switch --flake .#lima --use-remote-sudo
-      # Change this to "x86_64-linux" if necessary
+    # Headless VM under Lima on an Apple Silicon Mac; Mac side machines/lima.yaml.
+    # Rebuild with `make boot` + `limactl restart lima`, see machines/lima.nix.
+    nixosConfigurations.lima = mkMachine "lima" {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
       system = "aarch64-linux";
-      # Pass the `limainit` input along with the default module system parameters
-      specialArgs = { inherit limainit; };
-      modules = [
-        ./hardware/lima.nix
-        ./machines/lima.nix
-        ./users/latb/latb.nix
-        # lix-module.nixosModules.default
-        home-manager.nixosModules.home-manager {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.latb = import ./users/user/home.nix {
-            user = "latb";
-            dir = "/home/latb.linux";
-          };
-          home-manager.extraSpecialArgs = { # pass arguments
-		  withGUI = false;
-		  isDesktop = true;
-	  };
-        }
-        { nixpkgs.overlays = overlays; }
-      ];
+      user   = "latb";
+      extraModules = [ limainit.nixosModules.lima ];
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
     };
 
     nixosConfigurations.fmini = mkMachine "fmini" {
