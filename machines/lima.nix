@@ -2,9 +2,9 @@
 # Silicon Mac runs it; pilot on ftop, 2026-12-21. The Mac side is lima.yaml.
 # Plan: ~/Notes/Claude/2026-12-21-nixos-vm-on-ftop-pilot-plan.md
 #
-# Rebuild with `make boot` and then, on the Mac, `limactl restart lima`. Not
-# `make switch`: lima-init adds the mounted folders to /etc/fstab at boot, a
-# switch puts the plain NixOS fstab back and would unmount them.
+# Rebuild with `make switch`, not a bare `nixos-rebuild switch`: that unmounts the
+# Mac's folders, and the Makefile remounts them (REMOUNT there). They are gone for
+# about a second, so stop whatever works in them first.
 { pkgs, ... }:
 let
   hostname = "lima";

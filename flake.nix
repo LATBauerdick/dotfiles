@@ -126,7 +126,7 @@
     overlay = localOverlay;
 
     # Headless VM under Lima on an Apple Silicon Mac; Mac side machines/lima.yaml.
-    # Rebuild with `make boot` + `limactl restart lima`, see machines/lima.nix.
+    # Rebuild with `make switch`, see machines/lima.nix.
     nixosConfigurations.lima = mkMachine "lima" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;
