@@ -9,6 +9,7 @@
 let
   hostname = "uvm";
 in {
+  imports = [ ./clutter.nix ];
   system.stateVersion = "26.05"; # release of the image it was installed from
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
