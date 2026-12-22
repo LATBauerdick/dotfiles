@@ -43,10 +43,16 @@ in {
   # nixpkgs lags): a generic Linux binary, which needs a loader from nix-ld. So
   # does whatever the Claude app installs for its SSH sessions.
   programs.nix-ld.enable = true;
+  # Pushes to GitHub go over SSH (key in ~/.ssh) even where the remote is https;
+  # fetches stay https, so public repos need no key. In /etc/gitconfig, since
+  # ~/.gitconfig is shared by all machines.
+  programs.git = {
+    enable = true;
+    config.url."git@github.com:".pushInsteadOf = "https://github.com/";
+  };
   environment.systemPackages = with pkgs; [
     bubblewrap # Claude Code's sandbox: bubblewrap + socat
     socat
-    git
     gnumake
     curl
     vim
