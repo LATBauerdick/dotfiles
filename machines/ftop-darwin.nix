@@ -28,12 +28,25 @@ in
   # /home is not there yet when launchd starts this (2026-12-22: "Unable to create
   # stdout directory … Read-only file system", exit 78, no second try). So no path
   # under it in serviceConfig: the script waits for it and opens the log itself.
+  #
+  # A VM that was cut off (power loss, a hard restart of the Mac) leaves its pid
+  # files. If the number belongs to another program after the restart, Lima 2.2.0
+  # refuses to start ("vz driver is running but host agent is not", 2026-12-22);
+  # so they are removed unless that process is uvm's host agent. Lima 2.3 has a
+  # recovery of its own.
   launchd.daemons.lima-uvm = {
     script = ''
       until [ -d ${vmDir} ]; do /bin/sleep 1; done
       cd ${vmDir} || exit 1
       exec >>lima-uvm.log 2>&1
       echo "$(/bin/date) starting uvm"
+      for f in ha.pid vz.pid; do
+        [ -f $f ] || continue
+        case "$(/bin/ps -ww -p "$(/bin/cat $f)" -o command= 2>/dev/null)" in
+          *limactl*hostagent*uvm*) ;;
+          *) echo "removing stale $f ($(/bin/cat $f))"; /bin/rm -f $f ;;
+        esac
+      done
       exec ${pkgs.lima}/bin/limactl start uvm --foreground
     '';
     serviceConfig = {
