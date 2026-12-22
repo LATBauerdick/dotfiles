@@ -33,6 +33,11 @@ Host lmini-dayone
   IdentityFile ~/.ssh/clutter_dayone
   IdentitiesOnly yes
 
+Host lmojo.local
+  User tc
+  IdentityFile ~/.ssh/clutter_dayone
+  IdentitiesOnly yes
+
 Host lpi
 # 192.168.0.193 eth, 192.168.0.106 wlan, 10.55.0.1 usb
   Hostname lpi.local
