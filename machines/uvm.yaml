@@ -33,6 +33,10 @@ mounts:
   - location: "~/Sync/clutter"
     mountPoint: "/home/latb/Sync/clutter"
     writable: true
+  # clutter's notes on played albums (CLUTTER_PLAYED_NOTES)
+  - location: "~/Sync/AlbumsPlayed"
+    mountPoint: "/home/latb/Sync/AlbumsPlayed"
+    writable: true
 
 ssh:
   forwardAgent: false
