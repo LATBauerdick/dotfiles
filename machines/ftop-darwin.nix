@@ -37,4 +37,16 @@ in
       StandardErrorPath = "${vmDir}/launchd.stderr.log";
     };
   };
+
+  # Never sleep, also with nobody logged in: ftop's sleep timer is 30 minutes and
+  # Amphetamine holds it off only while bauerdic is logged in, so after a restart
+  # uvm would go to sleep with the Mac. As on fstu (see fstu-darwin.nix). -s holds
+  # only on AC power, and does not stop a laptop sleeping when its lid is closed.
+  launchd.daemons.caffeinate = {
+    serviceConfig = {
+      ProgramArguments = [ "/usr/bin/caffeinate" "-s" ];
+      RunAtLoad = true;
+      KeepAlive = true;
+    };
+  };
 }
