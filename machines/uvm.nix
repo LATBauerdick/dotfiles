@@ -51,8 +51,10 @@ in {
     config.url."git@github.com:".pushInsteadOf = "https://github.com/";
   };
   # One agent for all of latb's logins; ~/.ssh/config has AddKeysToAgent, so the
-  # first ssh or push after a boot asks for the passphrase and later ones don't.
+  # first ssh or push asks for the passphrase and later ones don't, until the
+  # agent drops the key 8 hours after it was loaded.
   programs.ssh.startAgent = true;
+  programs.ssh.agentTimeout = "8h";
   environment.systemPackages = with pkgs; [
     bubblewrap # Claude Code's sandbox: bubblewrap + socat
     socat
