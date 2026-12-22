@@ -59,6 +59,7 @@ in {
     bubblewrap # Claude Code's sandbox: bubblewrap + socat
     socat
     gnumake
+    gcc # nvim plugins compile on install: telescope-fzf-native, treesitter parsers
     curl
     vim
   ];
