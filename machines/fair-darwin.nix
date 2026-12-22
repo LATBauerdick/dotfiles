@@ -7,7 +7,7 @@
 #
 # Set up from scratch 2026-11-24 after the espresso-spill repair, with
 # workstation/macs/setup-fair.md. Until then fair ran the shared
-# m1mac.bauerdic config (home /home/bauerdic), which ftop still uses.
+# m1mac.bauerdic config (home /home/bauerdic), which ftop used until 2026-12-22.
 #
 # Managed by Fermilab, which this config does not fight: FileVault, macOS
 # updates and the hostname are MDM's.

@@ -18,7 +18,7 @@ DARWIN_HOSTS := lmini lair
 # Fermilab Macs keep their MDM hostname mac-<property number>; map it to the
 # per-host config's nickname (case-folded: MDM may set it in upper case)
 NIXNAME_LC := $(shell echo $(NIXNAME) | tr A-Z a-z)
-DARWIN_ALIAS := $(if $(filter mac-144343,$(NIXNAME_LC)),fstu,$(if $(filter mac-149207,$(NIXNAME_LC)),fair,))
+DARWIN_ALIAS := $(if $(filter mac-144343,$(NIXNAME_LC)),fstu,$(if $(filter mac-149207,$(NIXNAME_LC)),fair,$(if $(filter mac-147779,$(NIXNAME_LC)),ftop,)))
 DARWIN_TARGET := $(or $(DARWIN_ALIAS),$(if $(filter $(NIXNAME),$(DARWIN_HOSTS)),$(NIXNAME),$(MACNAME).$(USER)))
 
 # nixpkgs 26.11 dropped x86_64-darwin, so the nix targets stop on an Intel Mac

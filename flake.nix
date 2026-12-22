@@ -335,6 +335,21 @@
       };
     };
 
+    # The FNAL Mac that hosts the uvm VM (hostname mac-147779, ssh nickname
+    # ftop; 2026-12-22); `make darwin` maps the hostname to it (Makefile).
+    darwinConfigurations.ftop = mkDarwin {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
+      system = "aarch64-darwin";
+      user   = "bauerdic";
+      dir   =  "/home/bauerdic";
+      extraModules = [ ./machines/ftop-darwin.nix ];
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
+    };
+
     # The FNAL MacBook Air M5 (hostname mac-149207, ssh nickname fair), set up
     # fresh 2026-11-24; `make darwin` maps the hostname to it (Makefile).
     darwinConfigurations.fair = mkDarwin {
