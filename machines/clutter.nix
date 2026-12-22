@@ -8,7 +8,7 @@
 #               real tokens in tok.json, clutter.env, tidal-session.json moved in.
 { lib, pkgs, ... }:
 let
-  live = false;
+  live = true;
   home = "/home/latb";
   dir = "${home}/clutter";
   data = "${home}/Sync/clutter"; # the live data, a folder of the Mac's
