@@ -61,6 +61,11 @@ in {
     hostNames = [ "fstu" "fstu.taild2340b.ts.net" ];
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJe6ke+pcX6Y1mojHsPILdNRTfWb+3nDeXoBQLYTPQvZ";
   };
+  # ftop's is from lmini's known_hosts.
+  programs.ssh.knownHosts.ftop = {
+    hostNames = [ "ftop" "mac-147779" "mac-147779.taild2340b.ts.net" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINNp2OetAB9UsiRRQSn9LzccFS6oh1gv5QjmBpapkRsY";
+  };
   environment.systemPackages = with pkgs; [
     bubblewrap # Claude Code's sandbox: bubblewrap + socat
     socat
