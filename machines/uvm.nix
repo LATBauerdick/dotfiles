@@ -55,6 +55,12 @@ in {
   # agent drops the key 8 hours after it was loaded.
   programs.ssh.startAgent = true;
   programs.ssh.agentTimeout = "8h";
+  # Host keys, so that ssh works without a first-connection question. fstu's is
+  # from the tailnet's own record (tailscale status --json, sshHostKeys).
+  programs.ssh.knownHosts.fstu = {
+    hostNames = [ "fstu" "fstu.taild2340b.ts.net" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJe6ke+pcX6Y1mojHsPILdNRTfWb+3nDeXoBQLYTPQvZ";
+  };
   environment.systemPackages = with pkgs; [
     bubblewrap # Claude Code's sandbox: bubblewrap + socat
     socat

@@ -107,9 +107,10 @@
   # wake (new_vnode: free vnode still referenced), zeroing 19 nix store paths.
   # An assertion from boot needs no login, and the profile only sets the timer.
   # -s holds only on AC power, which is all a Mac Studio has.
+  # -d keeps the display on too; Amphetamine did that by hand before.
   launchd.daemons.caffeinate = {
     serviceConfig = {
-      ProgramArguments = [ "/usr/bin/caffeinate" "-s" ];
+      ProgramArguments = [ "/usr/bin/caffeinate" "-s" "-d" ];
       RunAtLoad = true;
       KeepAlive = true;
     };
