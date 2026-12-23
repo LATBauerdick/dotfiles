@@ -83,6 +83,11 @@ in
   # a node advertising an exit node cannot use one (umini is the home exit).
   homebrew.casks = [ "claude-code" "lunar" "tailscale-app" "zoom" ];
 
+  # Pinned in the Dock (darwin/darwin.nix's list is empty, so a switch clears
+  # what was pinned by hand). Built on lmini with ~/aiws/clutter/mac/build.sh:
+  # shows an album from the TIDAL app in clutter.
+  system.defaults.dock.persistent-apps = [ "/Users/latb/Applications/Open in clutter.app" ];
+
   # ssh into lmini is Apple's sshd (Remote Login), no longer Tailscale SSH.
   # launchd listens on :22 on every interface, so ListenAddress does nothing;
   # AllowUsers lets in only latb from tailnet addresses (Tailscale's IPv4 CGNAT
