@@ -15,5 +15,10 @@ export default {
       match: () => finicky.getModifierKeys().shift,
       browser: "com.apple.Safari",
     },
+    {
+      // clutter lives in Zen (the modifier keys above still win)
+      match: (url) => url.host === "uvm:8080",
+      browser: "app.zen-browser.zen",
+    },
   ],
 };

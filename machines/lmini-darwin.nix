@@ -84,7 +84,7 @@ in
   homebrew.casks = [ "claude-code" "lunar" "tailscale-app" "zoom" ];
 
   # Pinned in the Dock (darwin/darwin.nix's list is empty, so a switch clears
-  # what was pinned by hand). Built on lmini with ~/aiws/clutter/mac/build.sh:
+  # what was pinned by hand). Built on lmini with ~/clutter/mac/build.sh:
   # shows an album from the TIDAL app in clutter.
   system.defaults.dock.persistent-apps = [ "/Users/latb/Applications/Open in clutter.app" ];
 
