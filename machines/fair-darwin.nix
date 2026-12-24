@@ -24,4 +24,9 @@
 
   # merged with darwin/darwinCasks.nix
   homebrew.casks = [ "claude-code" ];
+
+  # Pinned in the Dock, as on lmini (darwin/darwin.nix's list is empty, so a
+  # switch clears what was pinned by hand). Built with mac/build.sh of the
+  # clutter repository: shows an album from the TIDAL app in clutter.
+  system.defaults.dock.persistent-apps = [ "/Users/bauerdic/Applications/Open in clutter.app" ];
 }
