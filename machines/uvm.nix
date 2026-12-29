@@ -61,6 +61,11 @@ in {
     hostNames = [ "fstu" "fstu.taild2340b.ts.net" ];
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJe6ke+pcX6Y1mojHsPILdNRTfWb+3nDeXoBQLYTPQvZ";
   };
+  # umini's too, and the same as umini presents (2026-12-29).
+  programs.ssh.knownHosts.umini = {
+    hostNames = [ "umini" "umini.taild2340b.ts.net" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJL7319UPmLzdfY6NJXXEhCEnrJh+81RLjvjdZbycTGo";
+  };
   # ftop's is from lmini's known_hosts.
   programs.ssh.knownHosts.ftop = {
     hostNames = [ "ftop" "mac-147779" "mac-147779.taild2340b.ts.net" ];
