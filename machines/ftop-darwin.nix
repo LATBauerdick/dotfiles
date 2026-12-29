@@ -71,7 +71,8 @@ in
   # Never sleep, also with nobody logged in: ftop's sleep timer is 30 minutes and
   # Amphetamine holds it off only while bauerdic is logged in, so after a restart
   # uvm would go to sleep with the Mac. As on fstu (see fstu-darwin.nix). -s holds
-  # only on AC power, and does not stop a laptop sleeping when its lid is closed.
+  # only on AC power. It also keeps ftop awake with the lid closed, without
+  # Amphetamine or an external display (seen 2026-12-29).
   launchd.daemons.caffeinate = {
     serviceConfig = {
       ProgramArguments = [ "/usr/bin/caffeinate" "-s" ];
