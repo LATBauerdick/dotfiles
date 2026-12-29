@@ -287,6 +287,21 @@ ssh latb@lmini 'cat ~/.ssh/id_ed25519.pub' >> ~/.ssh/authorized_keys && chmod 60
 
 4. On lmini, fair's host key is new after a wipe: `ssh-keygen -R mac-149207`, then accept the new one.
 
+**fair → ftop** (added 2026-12-29): ftop takes keys only, and only over the tailnet, so it needs fair's public key. On fair:
+
+```bash
+pbcopy < ~/.ssh/id_ed25519.pub && pbpaste
+```
+
+On ftop (at the console or by screen sharing), with that line pasted between the quotes:
+
+```bash
+mkdir -p ~/.ssh && printf '\n%s\n' 'PASTE-THE-LINE-HERE' >> ~/.ssh/authorized_keys
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+```
+
+Then on fair: `ssh ftop hostname`. ftop's host key, to compare on the first connection, is in `machines/uvm.nix` (`knownHosts.ftop`). After a wipe fair has a new key: remove the old `bauerdic@fair` line from ftop's `authorized_keys`.
+
 LATB, 2026-11-25: the fixed config stays for good (unless Fermilab cyber objects); Remote Login is turned off when fair is on the lab's network. Back to the original: `sudo cp -p /etc/ssh/sshd_config.fnal-2018 /etc/ssh/sshd_config`.
 
 ## 13. DEVONthink
