@@ -198,20 +198,16 @@ cat ~/.ssh/id_ed25519.pub       # for lmini's authorized_keys and the SSH-key in
 ## 10. After the first sync
 
 ```bash
-ls ~/aiws/CLAUDE.md ~/aiws/credentials/secrets.env ~/Sync/stignore ~/Notes/stignore ~/Sync/hermes-profile/config.yaml
+ls ~/aiws/CLAUDE.md ~/Sync/stignore ~/Notes/stignore ~/Sync/hermes-profile/config.yaml
 ```
 
-All five must be there. Then give every folder with a synced `stignore` its local `.stignore`:
+All four must be there. Then give every folder with a synced `stignore` its local `.stignore`:
 
 ```bash
 bash ~/aiws/scripts/syncthing-stignore.sh apply
 ```
 
-Open a new terminal: zshrc now finds `~/aiws/credentials/secrets.env`.
-
-```bash
-echo ${KAGI_API_KEY:+set}       # "set"
-```
+API keys no longer sync (2026-12-29). If this Mac needs one, put it in `~/.config/aiws/secrets.env` (folder 700, file 600); `aiws-secret NAME` reads it.
 
 ## 11. Claude Code
 

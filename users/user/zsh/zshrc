@@ -193,35 +193,36 @@ flakify() {
   ${EDITOR:-vim} flake.nix
 }
 
-# Load git-ignored secrets (KAGI_API_KEY, ANTHROPIC_AUTH_TOKEN_FNAL, ...).
-# The file lives outside this repo, in the synced workspace that Claude can write,
-# so it is parsed, never sourced: sourcing would run whatever lands there in every
-# shell. Only `[export ]NAME=value` lines are taken, one pair of surrounding quotes
-# is stripped, and nothing is expanded. NAME must look like a credential
-# (…_KEY, _TOKEN, _SECRET, _URL, _ID, optionally with a suffix); names that steer
-# tools (ANTHROPIC_, CLAUDE_, GIT_, GH_, SSH_, DYLD_, …) are refused with a warning.
-_load_secrets() {
-  emulate -L zsh -o extendedglob
-  local f="${1:-$HOME/aiws/credentials/secrets.env}" line k v
-  [[ -f $f ]] || return 0
-  while IFS= read -r line || [[ -n $line ]]; do
-    line=${line%$'\r'}
-    [[ $line =~ '^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$' ]] || continue
-    k=$match[2] v=$match[3]
-    if [[ $k != ANTHROPIC_AUTH_TOKEN_FNAL && ( \
-          $k != [A-Z]*_(KEY|TOKEN|SECRET|URL|ID)(|_[A-Z0-9]##) || \
-          $k == (ANTHROPIC|CLAUDE|GIT|GH|GITHUB|SSH|AWS|DYLD|LD|NODE|PYTHON|NIX|HOMEBREW)_* ) ]]; then
-      print -u2 "secrets.env: skipped $k (not a credential name)"
-      continue
-    fi
-    if [[ $v == \"*\" || $v == \'*\' ]]; then
-      v=${v:1:-1}
-    fi
-    export "$k=$v"
-  done < "$f"
+# API keys live in ~/.config/aiws/secrets.env (mode 600, per machine, not synced;
+# until 2026-12-29 in the synced workspace and exported to every shell). Nothing is
+# exported now: `aiws-secret NAME` prints one key, and a command that needs a key
+# asks for it when it runs, e.g.
+#   KAGI_API_KEY=$(aiws-secret KAGI_API_KEY) python3 …/kagi_search.py "query"
+# The file is parsed, never sourced: `[export ]NAME=value` lines, one pair of
+# surrounding quotes stripped, nothing expanded.
+aiws-secret() {
+  emulate -L zsh
+  local f="$HOME/.config/aiws/secrets.env" line v
+  if [[ $1 != [A-Z]* || $1 == *[^A-Z0-9_]* ]]; then
+    print -u2 "usage: aiws-secret NAME"
+    return 2
+  fi
+  if [[ -r $f ]]; then
+    while IFS= read -r line || [[ -n $line ]]; do
+      line=${line%$'\r'}
+      [[ $line =~ "^[[:space:]]*(export[[:space:]]+)?$1=(.*)\$" ]] || continue
+      v=$match[2]
+      if [[ $v == \"*\" || $v == \'*\' ]]; then
+        v=${v:1:-1}
+      fi
+      [[ -n $v ]] || break
+      print -r -- "$v"
+      return 0
+    done < "$f"
+  fi
+  print -u2 "aiws-secret: no $1 in $f"
+  return 1
 }
-_load_secrets
-unfunction _load_secrets
 
 # Sealed Claude sessions: read the workspace memory, write nothing back.
 # `sealed new|open|list|close <topic>` — see ~/Notes/Claude/2026-11-09-sealed-sessions.md
@@ -231,15 +232,13 @@ alias sealed="$HOME/aiws/scripts/sealed.sh"
 # config dir, so it does NOT inherit the claude.ai subscription login (which
 # would otherwise shadow ANTHROPIC_AUTH_TOKEN and cause 401s). Requires the
 # Fermilab network / Tailscale exit node to be up. The token comes from
-# secrets.env — no secret is stored in this file.
+# aiws-secret — no secret is stored in this file.
 claude-fnal() {
-  if [ -z "$ANTHROPIC_AUTH_TOKEN_FNAL" ]; then
-    echo "claude-fnal: ANTHROPIC_AUTH_TOKEN_FNAL not set — check credentials/secrets.env" >&2
-    return 1
-  fi
+  local key
+  key=$(aiws-secret ANTHROPIC_AUTH_TOKEN_FNAL) || return 1
   CLAUDE_CONFIG_DIR="$HOME/.claude-fnal" \
   ANTHROPIC_BASE_URL="https://litellm.fnal.gov" \
-  ANTHROPIC_AUTH_TOKEN="$ANTHROPIC_AUTH_TOKEN_FNAL" \
+  ANTHROPIC_AUTH_TOKEN="$key" \
   ANTHROPIC_MODEL="azure/claude-sonnet-4-6" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="azure/claude-haiku-4-5" \
   DISABLE_NON_ESSENTIAL_MODEL_CALLS="1" \
@@ -273,11 +272,9 @@ claude-lstu() {
   local m="$base"
   if [ "$1" = "think" ]; then m="$base:thinking"; shift; fi
   if [ "$1" = "deep" ]; then m="$base:deep"; shift; fi
-  if [ -z "$OMLX_API_KEY" ]; then
-    echo "claude-lstu: OMLX_API_KEY not set — check credentials/secrets.env" >&2
-    return 1
-  fi
-  if ! curl -sf -m 5 -o /dev/null -H "Authorization: Bearer $OMLX_API_KEY" \
+  local key
+  key=$(aiws-secret OMLX_API_KEY) || return 1
+  if ! curl -sf -m 5 -o /dev/null -H "Authorization: Bearer $key" \
        https://fstu.taild2340b.ts.net/v1/models; then
     echo "claude-lstu: fstu not reachable — is Tailscale up, and is oMLX running?" >&2
     echo "  check with: ssh fstu '/opt/homebrew/bin/brew services list | grep omlx'" >&2
@@ -285,7 +282,7 @@ claude-lstu() {
   fi
   CLAUDE_CONFIG_DIR="$HOME/.claude-lstu" \
   ANTHROPIC_BASE_URL="https://fstu.taild2340b.ts.net" \
-  ANTHROPIC_AUTH_TOKEN="$OMLX_API_KEY" \
+  ANTHROPIC_AUTH_TOKEN="$key" \
   ANTHROPIC_MODEL="$m" \
   ANTHROPIC_DEFAULT_OPUS_MODEL="$base:deep" \
   ANTHROPIC_DEFAULT_SONNET_MODEL="$base:thinking" \
@@ -323,17 +320,15 @@ claude-or() {
     max)   m="qwen/qwen3.8-max";   shift ;;
     27b)   m="qwen/qwen3.8-27b";   shift ;;
   esac
-  if [ -z "$OPENROUTER_API_KEY" ]; then
-    echo "claude-or: OPENROUTER_API_KEY not set — check credentials/secrets.env" >&2
-    return 1
-  fi
+  local key
+  key=$(aiws-secret OPENROUTER_API_KEY) || return 1
   # Map the three tiers to DIFFERENT models so /model works as a live switcher
   # inside the session: Opus -> the big MoE, Sonnet/Haiku -> 27b.
   # Both are Alibaba-free, so both actually run. An explicit first argument
   # (flash/max/27b) or OR_MODEL overrides the starting model only.
   CLAUDE_CONFIG_DIR="$HOME/.claude-or" \
   ANTHROPIC_BASE_URL="https://openrouter.ai/api" \
-  ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY" \
+  ANTHROPIC_AUTH_TOKEN="$key" \
   ANTHROPIC_MODEL="$m" \
   ANTHROPIC_DEFAULT_OPUS_MODEL="qwen/qwen3.8-2.4t-a95b" \
   ANTHROPIC_DEFAULT_SONNET_MODEL="qwen/qwen3.8-27b" \
