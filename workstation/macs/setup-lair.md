@@ -1,6 +1,6 @@
 # Set up lair, the private second boot on fair
 
-> **Retired 2026-12-29.** `lair` is now a placeholder config for a future personal laptop, and `machines/lair-darwin.nix` no longer mounts `/share`. For a new laptop use `setup-fair.md`. Kept for part A, which documents fair's `/share` volume, and for the notes on second boots.
+> **Status 2026-12-29.** Whether fair gets a second boot is undecided. Meanwhile the `lair` config is a placeholder for a future personal laptop (set that up with `setup-fair.md`), and `machines/lair-darwin.nix` no longer mounts `/share`: to go on with the second boot, first put `imports = [ ./share-volume.nix ];` back there.
 
 lair is a second macOS install on fair's internal disk (MacBook Air M5, FNAL property 149207), next to Fermilab's MDM-managed one, and not enrolled in MDM. Account `latb`, uid **6170** — the same uid as `bauerdic` in the Fermilab boot. Config `darwinConfigurations.lair` (`machines/lair-darwin.nix`). Written 2026-11-29.
 

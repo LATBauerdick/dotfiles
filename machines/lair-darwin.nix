@@ -7,8 +7,9 @@
 # parts, and with a syncthing identity of its own.
 #
 # The name before: the M2 Air, given to family on 2026-10-11; then a private
-# second boot on fair's disk (2026-11-29, workstation/macs/setup-lair.md), which
-# shared fair's /share volume and syncthing identity.
+# second boot on fair's disk (2026-11-29, workstation/macs/setup-lair.md), sharing
+# fair's /share volume and syncthing identity. Whether that boot is pursued is
+# undecided; it would need `imports = [ ./share-volume.nix ];` here again.
 
 { config, pkgs, lib, ... }:
 {
