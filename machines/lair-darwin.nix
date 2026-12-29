@@ -1,22 +1,17 @@
-# lair — the private second boot on fair's disk (MacBook Air 13" M5, FNAL
-# property 149207), installed 2026-11-29 into its own APFS volume group next to
-# Fermilab's MDM-managed macOS. Not enrolled in MDM. Account latb, uid 6170 (the
-# same uid as bauerdic in the other boot), home /Users/latb — the physical path.
+# lair — placeholder for a future personal laptop (LATB, 2026-12-29): the common
+# Mac setup with the private account latb, home /Users/latb (the physical path).
+# No such machine exists now. Name the next one lair and `make darwin` picks this
+# config by hostname (DARWIN_HOSTS in the Makefile).
 #
-# The name was the M2 Air's until it went to family on 2026-10-11; daily logs
-# before 2026-11-29 that say "lair" mean that machine.
+# Set it up with workstation/macs/setup-fair.md, as latb and without the Fermilab
+# parts, and with a syncthing identity of its own.
 #
-# Data shared with the other boot lives on the /share volume (share-volume.nix);
-# ~/Sync, ~/Notes, ~/aiws, ~/Data, ~/Databases and ~/dotfiles link there, and
-# syncthing's config is shared too, so both boots are the one syncthing device
-# "fair". Set up with workstation/macs/setup-lair.md.
-#
-# Tailscale: the standalone GUI app, installed by hand (as on fair).
+# The name before: the M2 Air, given to family on 2026-10-11; then a private
+# second boot on fair's disk (2026-11-29, workstation/macs/setup-lair.md), which
+# shared fair's /share volume and syncthing identity.
 
 { config, pkgs, lib, ... }:
 {
-  imports = [ ./share-volume.nix ];
-
   # merged with darwin/darwinCasks.nix
   homebrew.casks = [
     "claude-code"

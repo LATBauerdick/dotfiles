@@ -365,7 +365,7 @@
       };
     };
 
-    # lair: the private second boot on fair's disk (2026-11-29), not MDM-managed;
+    # lair: placeholder for a future personal laptop (2026-12-29), no machine now;
     # hostname lair, so `make darwin` picks it via DARWIN_HOSTS (Makefile).
     darwinConfigurations.lair = mkDarwin {
       nixpkgs = nixpkgs;

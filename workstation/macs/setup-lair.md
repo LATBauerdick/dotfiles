@@ -1,5 +1,7 @@
 # Set up lair, the private second boot on fair
 
+> **Retired 2026-12-29.** `lair` is now a placeholder config for a future personal laptop, and `machines/lair-darwin.nix` no longer mounts `/share`. For a new laptop use `setup-fair.md`. Kept for part A, which documents fair's `/share` volume, and for the notes on second boots.
+
 lair is a second macOS install on fair's internal disk (MacBook Air M5, FNAL property 149207), next to Fermilab's MDM-managed one, and not enrolled in MDM. Account `latb`, uid **6170** — the same uid as `bauerdic` in the Fermilab boot. Config `darwinConfigurations.lair` (`machines/lair-darwin.nix`). Written 2026-11-29.
 
 **Layout.** Each boot keeps its own home (`/Users/bauerdic`, `/Users/latb`) and its own `~/Library`: iCloud, the keychain and the file-provider databases are per install, and sharing them between two installs is what broke iCloud with the old shared `/home`. Fair's Data volume is FileVault-locked while lair runs, so lair cannot reach anything in bauerdic's home anyway. The data both boots need lives on a third, encrypted volume **`share`**, mounted at **`/share`** by a boot-time daemon in both systems (`machines/share-volume.nix`):
