@@ -23,7 +23,11 @@
   imports = [ ./share-volume.nix ];
 
   # merged with darwin/darwinCasks.nix
-  homebrew.casks = [ "claude-code" ];
+  homebrew.casks = [
+    "claude-code"
+    # needs macOS 27; the full name makes nix-darwin trust it (no `brew trust`)
+    "stuible/tap/disbar"
+  ];
 
   # Pinned in the Dock, as on lmini (darwin/darwin.nix's list is empty, so a
   # switch clears what was pinned by hand). Built with mac/build.sh of the

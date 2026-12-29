@@ -18,5 +18,9 @@
   imports = [ ./share-volume.nix ];
 
   # merged with darwin/darwinCasks.nix
-  homebrew.casks = [ "claude-code" ];
+  homebrew.casks = [
+    "claude-code"
+    # needs macOS 27; the full name makes nix-darwin trust it (no `brew trust`)
+    "stuible/tap/disbar"
+  ];
 }
