@@ -13,6 +13,12 @@ in
 {
   environment.systemPackages = [ pkgs.lima ];
 
+  # merged with darwin/darwinCasks.nix
+  homebrew.casks = [
+    # needs macOS 27; the full name makes nix-darwin trust it (no `brew trust`)
+    "stuible/tap/disbar"
+  ];
+
   # Start uvm at boot, once FileVault is unlocked; no login needed. Replaces
   # `limactl autostart enable --condition=boot uvm` (use one or the other):
   # - that plist runs a fixed /nix/store/…-lima-…/bin/.limactl-wrapped, which is
