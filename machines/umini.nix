@@ -19,8 +19,8 @@
 #  - tailscale: routes + exit node move from upro at cutover
 #    (tailscaleRoutingServer below, then approve in the admin console).
 #  - samba users need `sudo smbpasswd -a latb` once on this machine.
-#  - the tm (Time Machine) share needs dataset z3/tm created by hand first;
-#    see the share at the bottom.
+#  - the tm and tm-ltop (Time Machine) shares need datasets z3/tm and z1/tm-ltop
+#    created by hand first; see the shares at the bottom.
 
 { config, pkgs, lib, ... }@args:
 let
@@ -528,6 +528,7 @@ in {
             <type>_adisk._tcp</type>
             <txt-record>sys=waMa=0,adVF=0x100</txt-record>
             <txt-record>dk0=adVN=tm,adVF=0x82</txt-record>
+            <txt-record>dk1=adVN=tm-ltop,adVF=0x82</txt-record>
           </service>
         </service-group>
       '';
@@ -627,7 +628,7 @@ in {
       # Time Machine for lmini (2026-10-05). Dataset z3/tm, created by hand:
       #   zfs create -o mountpoint=/tm -o quota=400G -o compression=lz4 z3/tm
       #   chown latb:users /tm
-      # z3 is the only pool with room and also holds Arq: one pool, two backups.
+      # z3 was the only pool with room then and also holds Arq: one pool, two backups.
       # The size cap here matches the zfs quota, so Time Machine prunes old
       # backups instead of hitting a full disk. Raised 400G -> 600G on
       # 2026-10-06 when /Volumes/dt (DEVONthink databases, 161 G, ~4-5 G/day
@@ -645,6 +646,26 @@ in {
         "fruit:metadata" = "stream";
         "fruit:time machine" = "yes";
         "fruit:time machine max size" = "600G";
+      };
+      # Time Machine for ltop (2026-12-30), a share of its own so the two Macs
+      # cannot crowd each other out. On z1, which has room since its 14 TB disks;
+      # z3 is the 3 TB pair and also holds /sync, the originals. Not snapshotted
+      # and not pulled by fmini. Created by hand, quota a little above the cap:
+      #   zfs create -o mountpoint=/tm-ltop -o quota=550G -o compression=lz4 z1/tm-ltop
+      #   chown latb:users /tm-ltop
+      tm-ltop = {
+        path = "/tm-ltop";
+        "valid users" = "latb";
+        browseable = "yes";
+        "read only" = "no";
+        "guest ok" = "no";
+        "force user" = "latb";
+        "force group" = "users";
+        "vfs objects" = "catia fruit streams_xattr";
+        "fruit:aapl" = "yes";
+        "fruit:metadata" = "stream";
+        "fruit:time machine" = "yes";
+        "fruit:time machine max size" = "500G";
       };
     };
   };

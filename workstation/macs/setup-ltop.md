@@ -304,7 +304,17 @@ df -h /System/Volumes/Data
 
 ## 11. Backup
 
-Not settled yet: see `MEMORY.md` in the workspace.
+Time Machine to umini's share `tm-ltop` (dataset `z1/tm-ltop`, capped at 500 GB; `machines/umini.nix`). First exclude what is kept elsewhere (Photos: iCloud and lmini; the rest: syncthing, lmini, the dotfiles):
+
+```bash
+sudo tmutil addexclusion -p ~/Databases ~/sJPEGs ~/PIn ~/Screensaver ~/MyBooks "$HOME/Pictures/Photos Library.photoslibrary" /nix
+```
+
+System Settings › General › Time Machine › Add Backup Disk › `tm-ltop` on umini, user `latb` with the Samba password, **Encrypt Backup** on, its password in the password manager. First run on a cable.
+
+```bash
+tmutil destinationinfo; tmutil status | grep -E 'Running|Percent|BackupPhase'
+```
 
 ## 12. When it all works
 
