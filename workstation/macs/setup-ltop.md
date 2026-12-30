@@ -231,16 +231,20 @@ A new peer gets its databases by **copying them from lmini**, never by downloadi
 The steps below are for the private group: Books, Reads, Records, Papers (about 56 GB, plus the 48 GB store `DTPsync`). The other group (Work, Create, Fermilab, Interim: about 20 GB, plus the 33 GB store `DTsync`) goes the same way if wanted; decide that first, see `MEMORY.md` in the workspace.
 
 1. On ltop, accept the syncthing folder `DTPsync` at `~/Databases/DTPsync` and wait for "Up to Date".
-2. **On lmini**, quit DEVONthink and clone the databases. The clone takes no extra space:
+2. **On lmini**, quit DEVONthink and clone the databases. All eight, since a clone takes no extra space and DEVONthink then has to be quit only once. `/bin/cp`, because the nix `cp` that comes first in the PATH cannot clone:
 
 ```bash
-osascript -e 'quit app "DEVONthink"'; sleep 10; mkdir -p /Volumes/dt/ltop-seed && for d in Books Reads Records Papers; do cp -c -R /Volumes/dt/Databases/$d.dtBase2 /Volumes/dt/ltop-seed/; done; ls /Volumes/dt/ltop-seed; open -a DEVONthink
+osascript -e 'quit app "DEVONthink"'; sleep 15; pgrep -x DEVONthink && echo "STILL RUNNING - stop here" || echo "closed, go on"
+```
+
+```bash
+mkdir -p /Volumes/dt/ltop-seed && for d in Books Reads Records Papers Work Create Fermilab Interim; do /bin/cp -c -R /Volumes/dt/Databases/$d.dtBase2 /Volumes/dt/ltop-seed/ && echo "ok $d"; done; ls /Volumes/dt/ltop-seed; open -a DEVONthink
 ```
 
 3. **On ltop**, DEVONthink still closed. ⚠️ **Untested** in this direction:
 
 ```bash
-rsync -a --stats latb@lmini:/Volumes/dt/ltop-seed/ ~/Databases/
+for d in Books Reads Records Papers; do /usr/bin/rsync -a latb@lmini:/Volumes/dt/ltop-seed/$d.dtBase2 ~/Databases/ && echo "ok $d"; done
 ```
 
 If it says "Operation not permitted", turn on "Allow full disk access for remote users" on lmini (System Settings › General › Sharing › Remote Login), repeat, and turn it off again.
