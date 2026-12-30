@@ -1,10 +1,5 @@
-# lair — placeholder for a future personal laptop (LATB, 2026-12-29): the common
-# Mac setup with the private account latb, home /Users/latb (the physical path).
-# No such machine exists now. Name the next one lair and `make darwin` picks this
-# config by hostname (DARWIN_HOSTS in the Makefile).
-#
-# Set it up with workstation/macs/setup-fair.md, as latb and without the Fermilab
-# parts, and with a syncthing identity of its own.
+# lair — no machine now. The personal laptop this was kept for became ltop
+# (2026-12-29, machines/ltop-darwin.nix).
 #
 # The name before: the M2 Air, given to family on 2026-10-11; then a private
 # second boot on fair's disk (2026-11-29, workstation/macs/setup-lair.md), sharing

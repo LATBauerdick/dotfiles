@@ -365,8 +365,22 @@
       };
     };
 
-    # lair: placeholder for a future personal laptop (2026-12-29), no machine now;
-    # hostname lair, so `make darwin` picks it via DARWIN_HOSTS (Makefile).
+    # ltop: LATB's own MacBook Pro (2026-12-29); hostname ltop, so `make darwin`
+    # picks it via DARWIN_HOSTS (Makefile).
+    darwinConfigurations.ltop = mkDarwin {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
+      system = "aarch64-darwin";
+      user   = "latb";
+      dir   =  "/Users/latb";
+      extraModules = [ ./machines/ltop-darwin.nix ];
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
+    };
+
+    # lair: no machine; kept for the undecided second boot on fair (2026-12-29).
     darwinConfigurations.lair = mkDarwin {
       nixpkgs = nixpkgs;
       home-manager = home-manager;
