@@ -213,7 +213,7 @@ Run it again after adding the later folders.
 - Finicky as default browser: System Settings › Desktop & Dock
 - Karabiner: driver extension and Input Monitoring
 - Accessibility: PopClip, LaunchBar, Leader Key
-- Rex: open Rex.app once
+- Rex: not in the dotfiles. Download it from <https://www.superlogical.com/rex>, one copy in `/Applications`, and open it once as latb; it registers its own server
 - Mail: add the private accounts.
 - Claude: `cd ~/aiws && claude`, then log in. Its private memory starts empty here. The hooks and scheduled jobs belong to lmini; install none. Don't run Claude in `~/aiws` on two machines at once: they share the daily log.
 - API keys: none by default. If one is needed: `~/.config/aiws/secrets.env` (folder 700, file 600).
