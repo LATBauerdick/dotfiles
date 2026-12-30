@@ -195,9 +195,9 @@ ltop has its **own** device ID. On umini (the master) and on lmini: add it as `l
 | Data | `~/Data` | 5 GB | now |
 | Arturia Prefs | `~/Arturia Prefs` | small | with step 10 |
 | MyBooks | `~/MyBooks` | 21 GB | later |
-| Screensaver | `~/Screensaver` | 7 GB | later |
-| PIn | `~/PIn` | 30 GB | later |
-| sJPEGs | `~/sJPEGs` | 74 GB | later |
+| Screensaver | `~/Pictures/Screensaver` | 7 GB | later |
+| PIn | `~/Pictures/PIn` | 30 GB | later |
+| sJPEGs | `~/Pictures/sJPEGs` | 74 GB | later |
 | DTPsync, DTsync | `~/Databases/…` | 48 / 33 GB | step 8 |
 
 When Sync, Notes and aiws are "Up to Date":
@@ -307,7 +307,7 @@ df -h /System/Volumes/Data
 Time Machine to umini's share `tm-ltop` (dataset `z1/tm-ltop`, capped at 500 GB; `machines/umini.nix`). First exclude what is kept elsewhere (Photos: iCloud and lmini; the rest: syncthing, lmini, the dotfiles):
 
 ```bash
-sudo tmutil addexclusion -p ~/Databases ~/sJPEGs ~/PIn ~/Screensaver ~/MyBooks "$HOME/Pictures/Photos Library.photoslibrary"
+mkdir -p ~/Pictures/{sJPEGs,PIn,Screensaver} && sudo tmutil addexclusion -p ~/Databases ~/MyBooks ~/Pictures/{sJPEGs,PIn,Screensaver} "$HOME/Pictures/Photos Library.photoslibrary"
 ```
 
 `/nix` is a volume of its own, which Time Machine skips by itself. A folder that does not exist yet shows as `[UNKNOWN]` in `tmutil isexcluded`: run the line again once it is there.
