@@ -206,7 +206,7 @@ When Sync, Notes and aiws are "Up to Date":
 bash ~/aiws/scripts/syncthing-stignore.sh apply
 ```
 
-Run it again after adding the later folders.
+Run it again after adding the later folders, and exclude the big ones from Time Machine **before** they fill up (step 11).
 
 ## 7. Apps and permissions
 
@@ -296,7 +296,7 @@ Install from the makers' own managers, not by copying plug-ins: they register th
 | Pianoteq, Melodyne, WaveLab, SpectraLayers, REAPER | the makers' installers |
 | Logic, MainStage | App Store (Creator Studio) |
 
-Projects are in `~/Sync/_Audio/Ableton Live`. Install sample libraries one at a time and watch the disk: lmini keeps its loops and presets on an external drive.
+Projects are in `~/Sync/_Audio/Ableton Live`. Plug-ins and presets stay in the backup; exclude each large factory sample library with `sudo tmutil addexclusion -p "/path"`. Install sample libraries one at a time and watch the disk: lmini keeps its loops and presets on an external drive.
 
 ```bash
 df -h /System/Volumes/Data
@@ -307,8 +307,10 @@ df -h /System/Volumes/Data
 Time Machine to umini's share `tm-ltop` (dataset `z1/tm-ltop`, capped at 500 GB; `machines/umini.nix`). First exclude what is kept elsewhere (Photos: iCloud and lmini; the rest: syncthing, lmini, the dotfiles):
 
 ```bash
-sudo tmutil addexclusion -p ~/Databases ~/sJPEGs ~/PIn ~/Screensaver ~/MyBooks "$HOME/Pictures/Photos Library.photoslibrary" /nix
+sudo tmutil addexclusion -p ~/Databases ~/sJPEGs ~/PIn ~/Screensaver ~/MyBooks "$HOME/Pictures/Photos Library.photoslibrary"
 ```
+
+`/nix` is a volume of its own, which Time Machine skips by itself. A folder that does not exist yet shows as `[UNKNOWN]` in `tmutil isexcluded`: run the line again once it is there.
 
 System Settings › General › Time Machine › Add Backup Disk › `tm-ltop` on umini, user `latb` with the Samba password, **Encrypt Backup** on, its password in the password manager. First run on a cable.
 
