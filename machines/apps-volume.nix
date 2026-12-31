@@ -1,7 +1,8 @@
-# Macs whose ~/Applications is a symlink to /apps/Applications (the separate
-# apps volume): lmini, fair, ftop, fstu. Homebrew puts new casks there instead
-# of its default /Applications, which every other Mac (ltop) uses. Casks pinned
-# with args.appdir in darwin/darwinCasks.nix keep their own place.
+# Macs whose ~/Applications is a symlink to another place: /apps/Applications
+# on lmini, fair and ftop, /home/Applications on fstu. Homebrew puts new casks
+# there instead of its default /Applications, which every other Mac (ltop)
+# uses. Casks pinned with args.appdir in darwin/darwinCasks.nix keep their own
+# place.
 { ... }:
 {
   # brew run from a shell
