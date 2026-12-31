@@ -33,6 +33,8 @@
 
 { config, pkgs, lib, ... }:
 {
+  imports = [ ./apps-volume.nix ];
+
   # Since 2026-10-13 /opt is this boot's own (on the Data volume; the shared /opt
   # volume is gone) and Homebrew was reinstalled fresh. fstu gets the common
   # casks/brews of darwin/darwin.nix (LATB) plus these, merged:

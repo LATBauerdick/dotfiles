@@ -65,6 +65,8 @@ let
   mounted = path: ''/sbin/mount | /usr/bin/grep -q " on ${path} ("'';
 in
 {
+  imports = [ ./apps-volume.nix ];
+
   # (homebrew.onActivation.upgrade = false lived here briefly; since
   # 2026-09-26 it is the shared default in darwin/darwin.nix for every Mac)
 

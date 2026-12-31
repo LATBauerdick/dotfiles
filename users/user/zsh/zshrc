@@ -19,7 +19,6 @@ for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 # `make lite` machines (no nix) get their CLI tools from mise
 command -v mise >/dev/null && eval "$(mise activate zsh)"
-export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
 [ -d "/opt/tmp" ] && export HOMEBREW_TEMP="/opt/tmp"
 #
 # vi mode

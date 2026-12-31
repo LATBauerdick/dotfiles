@@ -11,6 +11,8 @@ let
   vmDir = "${config.users.users.bauerdic.home}/.lima/uvm";
 in
 {
+  imports = [ ./apps-volume.nix ];
+
   environment.systemPackages = [ pkgs.lima ];
 
   # merged with darwin/darwinCasks.nix

@@ -32,7 +32,7 @@
        "hookmark"
        "houdahspot"
        "iina"
-       { name = "itsycal"; args = { appdir = "/Applications"; }; }  # pinned: zshrc HOMEBREW_CASK_OPTS sends casks to ~/Applications
+       { name = "itsycal"; args = { appdir = "/Applications"; }; }  # pinned: machines/apps-volume.nix sends casks to ~/Applications
        "karabiner-elements"
        "keycastr"
      # "kicad"
