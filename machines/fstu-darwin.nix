@@ -17,10 +17,9 @@
 #   nix build .#darwinConfigurations.fstu.system
 #   sudo ./result/sw/bin/darwin-rebuild switch --flake .#fstu
 #
-# oMLX: the HEAD build with the custom kernel, from Jundot's tap, run as a brew
-# service for bauerdic (a LaunchAgent, so it starts at bauerdic's login).
-# Homebrew lives on the shared /opt volume, so the build that lstu's macOS 27
-# boot made is already installed; brew bundle only (re)starts the service.
+# oMLX: a tagged release (0.8.9 since 2026-12-31, HEAD before) built with the
+# custom kernels, from Jundot's tap, run as a brew service for bauerdic (a
+# LaunchAgent, so it starts at bauerdic's login).
 # Models and settings: ~/.omlx (moved from latb 2026-10-04, to /Users 2026-11-02).
 # Tailscale: the open-source tailscaled from Homebrew (not the GUI app), so
 # that Tailscale SSH can serve ssh with Remote Login OFF — no sshd for
@@ -47,26 +46,28 @@
     "tailscale"   # tailscaled runs as a root service: see the note above
     {
       name = "jundot/omlx/omlx";
-      args = [ "HEAD" "with-custom-kernel" ];
+      args = [ "with-custom-kernel" ];
       start_service = true;
     }
   ];
 
   # Upgrading Homebrew here is different from the other Macs (2026-10-04):
-  #  - python@3.11 stays pinned (`brew pin python@3.11`, stored on /opt): oMLX's
-  #    HEAD build has its own venv on it and is never rebuilt by `brew upgrade`;
+  #  - python@3.11 and omlx stay pinned: oMLX has its own venv on that python,
+  #    and an oMLX upgrade is a 16-minute build with the server down;
   #  - tailscaled is a root service and needs a restart to pick up the upgrade.
-  # To move oMLX itself forward, deliberately: brew unpin python@3.11, then
-  # brew reinstall --HEAD jundot/omlx/omlx --with-custom-kernel, then pin again.
-  # Needs full Xcode (+ Metal toolchain). Its post_install SIGKILLs on a stale
-  # cached signature of libmlx (rewritten in place); recipe in the 2026-10-13
-  # workspace log: re-copy the mlx binaries, add the mlx rpath to the kernels.
+  # To move oMLX forward, deliberately (done 2026-12-31): copy ~/.omlx/*.json and
+  # the keg, brew install --as-dependency rust, brew services stop, brew uninstall
+  # jundot/omlx/omlx, brew unpin python@3.11 (the build is refused otherwise),
+  # brew install jundot/omlx/omlx --with-custom-kernel, pin both again, start.
+  # Set HOMEBREW_NO_AUTOREMOVE=1 meanwhile. Needs full Xcode (+ Metal toolchain)
+  # and the tap trusted (brew trust jundot/omlx). If the build is SIGKILLed:
+  # recipe in the 2026-10-13 workspace log (not needed for 0.8.9).
   # a command, not an alias: nix-darwin's environment.shellAliases only reaches fish
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "brewup" ''
       set -e
       B=/opt/homebrew/bin/brew
-      "$B" pin python@3.11
+      "$B" pin python@3.11 jundot/omlx/omlx
       "$B" upgrade
       sudo "$B" services restart tailscale
     '')

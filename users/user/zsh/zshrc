@@ -246,10 +246,9 @@ claude-fnal() {
   command claude "$@"
 }
 
-# Run Claude Code against the local Qwen3.8-27B served by oMLX on fstu (the
-# Mac Studio, ex-lstu; its Fermilab boot since 2026-10-04)
-# (Mac Studio), reachable over Tailscale. oMLX speaks the Anthropic Messages
-# API natively, so no translation proxy is involved.
+# Run Claude Code against the local model served by oMLX on fstu (the Mac Studio,
+# ex-lstu), reachable over Tailscale. oMLX speaks the Anthropic Messages API
+# natively, so no translation proxy is involved.
 #
 # Isolated CLAUDE_CONFIG_DIR for the same reason as claude-fnal: a claude.ai
 # subscription login in the default profile shadows ANTHROPIC_AUTH_TOKEN.
@@ -257,20 +256,23 @@ claude-fnal() {
 #
 # Requires Tailscale up; fstu serves it via `tailscale serve` (tailnet-only,
 # real TLS). The server itself only ever binds 127.0.0.1 on fstu.
-# Model ids changed 2026-09-06; the old mlx-community--* ids were deleted.
-# One checkpoint (Qwen3.8-27B-oQ8e-mtp, aliased qwen3.8-27b) with two oMLX
-# profiles overlaid on the same resident engine -- switching costs nothing.
+# The id is neutral since 2026-12-31: `local` is whatever model fstu serves by
+# default (now Qwen4-35B-A3B, 8-bit), so a model change happens on fstu alone.
+# Two oMLX profiles share the same loaded model -- switching costs nothing.
 #   claude-lstu            -> thinking off (good for agent loops)
-#   claude-lstu think ...  -> :thinking, reasoning_effort=low (5/5 on the probe
-#                             where thinking-off scores 3/5, for ~3s)
+#   claude-lstu think ...  -> :thinking, reasoning_effort=low
 #   claude-lstu deep ...   -> :deep, reasoning_effort=xhigh (slow; rare)
 # Inside a session /model switches tiers, which are mapped below:
 #   Haiku -> base   Sonnet -> :thinking   Opus -> :deep
+# Write ${base}:thinking with the braces: zsh reads $base:t as a modifier.
+# MAX_CONTEXT_TOKENS is fstu's limit; Claude Code assumes 1M for unknown ids and
+# would not compact in time. acceptEdits because auto mode needs a Claude model
+# from 2027-02-16 on; a --permission-mode given on the command line wins.
 claude-lstu() {
-  local base="qwen3.8-27b"
+  local base="local"
   local m="$base"
-  if [ "$1" = "think" ]; then m="$base:thinking"; shift; fi
-  if [ "$1" = "deep" ]; then m="$base:deep"; shift; fi
+  if [ "$1" = "think" ]; then m="${base}:thinking"; shift; fi
+  if [ "$1" = "deep" ]; then m="${base}:deep"; shift; fi
   local key
   key=$(aiws-secret OMLX_API_KEY) || return 1
   if ! curl -sf -m 5 -o /dev/null -H "Authorization: Bearer $key" \
@@ -283,13 +285,14 @@ claude-lstu() {
   ANTHROPIC_BASE_URL="https://fstu.taild2340b.ts.net" \
   ANTHROPIC_AUTH_TOKEN="$key" \
   ANTHROPIC_MODEL="$m" \
-  ANTHROPIC_DEFAULT_OPUS_MODEL="$base:deep" \
-  ANTHROPIC_DEFAULT_SONNET_MODEL="$base:thinking" \
+  ANTHROPIC_DEFAULT_OPUS_MODEL="${base}:deep" \
+  ANTHROPIC_DEFAULT_SONNET_MODEL="${base}:thinking" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="$base" \
   DISABLE_NON_ESSENTIAL_MODEL_CALLS="1" \
   DISABLE_TELEMETRY="1" \
   CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1" \
-  command claude "$@"
+  CLAUDE_CODE_MAX_CONTEXT_TOKENS="262144" \
+  command claude --permission-mode acceptEdits "$@"
 }
 
 # Run Claude Code against OpenRouter. OpenRouter exposes an Anthropic-compatible
