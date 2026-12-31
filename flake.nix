@@ -174,6 +174,12 @@
         withGUI = false;
         isDesktop = true;
       };
+      # Rex server as on umini (see there); linger is in umac.nix
+      extraModules = [{
+        home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
+        home-manager.users.latb.services.rex.enable = true;
+        home-manager.users.latb.programs.rex.sshGuard = false;
+      }];
     };
     nixosConfigurations.umini = mkMachine "umini" {
       nixpkgs = nixpkgs;

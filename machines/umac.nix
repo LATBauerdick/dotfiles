@@ -48,6 +48,8 @@ in {
   virtualisation.libvirtd.enable = true;
   users.users.latb.extraGroups = [ "libvirtd" ];
 
+  users.users.latb.linger = true; # Rex server (flake.nix) runs without a login
+
   systemd.targets.sleep.enable = false;
   systemd.targets.suspend.enable = false;
   systemd.targets.hibernate.enable = false;
