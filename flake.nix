@@ -171,7 +171,7 @@
       system = "x86_64-linux";
       user   = "latb";
       extraSpecialArgs = { # pass arguments
-        withGUI = true;
+        withGUI = false;
         isDesktop = true;
       };
     };
