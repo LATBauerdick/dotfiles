@@ -16,6 +16,7 @@ in {
 
   boot.kernelParams = [ "console=ttyS0,115200" ];
   boot.loader.systemd-boot.configurationLimit = 5; # the image's boot partition is small
+  fileSystems."/boot".options = [ "fmask=0077" "dmask=0077" ];
   services.fstrim.enable = true;
 
   # Only these folders of umac, never its whole home: this list and the one in
