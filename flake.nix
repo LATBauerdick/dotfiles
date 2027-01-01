@@ -198,6 +198,22 @@
         home-manager.users.latb.programs.rex.sshGuard = false;
       }];
     };
+    # umac in the role of the home server: same machine, with the disks (machines/usrv.nix)
+    nixosConfigurations.usrv = mkMachine "usrv" {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
+      system = "x86_64-linux";
+      user   = "latb";
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
+      extraModules = [{
+        home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
+        home-manager.users.latb.services.rex.enable = true;
+        home-manager.users.latb.programs.rex.sshGuard = false;
+      }];
+    };
     nixosConfigurations.umini = mkMachine "umini" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;

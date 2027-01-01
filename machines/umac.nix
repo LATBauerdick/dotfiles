@@ -1,16 +1,24 @@
 # umac: the iMac 27" of late 2014 (iMac15,1, 16 GB, 2 TB SSD), at home, screen off,
 # 24 W. Until 2026-09-19 the disk server (that config: git history before 2026-12-31).
-# Now a small host with one job to come: run the VM in which Claude and clutter live,
-# in place of the one on Fermilab's ftop. Plan and install steps:
+# Now the host of the VM in which Claude and clutter live, and prepared to take over
+# umini's disks and services: that role is machines/usrv.nix, this same machine with the
+# pools attached. Plans:
 #   ~/Notes/Claude/2026-12-31-umac-install.md
+#   ~/Notes/Claude/2026-12-31-umini-to-usrv-plan.md
 #
-# Keep it small: Claude works in the VM, so what runs here is out of its reach. If the
-# disks of umini ever move here, their services belong to the host, not to the VM.
+# Keep it small: Claude works in the VM, so what runs here is out of its reach. The
+# disks' services belong to the host, not to the VM. sudo asks for the password here,
+# unlike on umini, and should go on doing so.
 { config, pkgs, lib, ... }:
 let
   hostname = "umac";
 in {
-  imports = [ ./uvm2-host.nix ];
+  imports = [ ./uvm2-host.nix ./home-server.nix ];
+
+  # prepared for the server role, without pools: see usrv.nix
+  homeServer.lanInterface = "br0";
+  networking.hostId = "31df3e81"; # ZFS wants one; umac's until 2026-09
+
   system.stateVersion = "26.11";
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -22,10 +30,11 @@ in {
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
   zramSwap.enable = true;
+  swapDevices = [ { device = "/.swapfile"; size = 8192; } ]; # MB; overflow behind zram
   services.fstrim.enable = true;
 
   # Ethernet only: the Wi-Fi chip needs Broadcom's unmaintained driver
-  networking.hostName = hostname;
+  networking.hostName = lib.mkDefault hostname;
   networking.useDHCP = false; # br0 has the address, see uvm2-host.nix
   networking.firewall.enable = true;
 
@@ -33,7 +42,7 @@ in {
   # Tailscale SSH is the only way in besides the keyboard, as on the other servers.
   services.tailscale.enable = true;
   services.tailscale.extraSetFlags = [ "--ssh" ];
-  services.openssh.enable = false;
+  services.openssh.enable = lib.mkDefault false; # the server role opens it on the LAN, for Arq
 
   # A new identity, made at the first start. The old one went to umini in October and
   # must never run here again.

@@ -5,12 +5,15 @@
 let
   name = "uvm2";
   disk = "/var/lib/libvirt/images/${name}.qcow2";
-  home = "/home/latb";
+  # Where this machine's syncthing keeps the folders: in latb's home, or on the pools once
+  # the disks are here (machines/usrv.nix; one dataset, z3/s/syncthing).
+  onPools = config.homeServer.pools != [ ];
+  root = if onPools then "/sync/syncthing" else "/home/latb";
   shares = {
-    notes = "${home}/Notes";
-    aiws = "${home}/aiws";
-    clutter = "${home}/Sync/clutter";
-    albums = "${home}/Sync/AlbumsPlayed";
+    notes = "${root}/Notes";
+    aiws = "${root}/aiws";
+    clutter = "${root}/Sync/clutter";
+    albums = "${root}/Sync/AlbumsPlayed";
   };
   domain = pkgs.writeText "${name}.xml" ''
     <domain type='kvm'>
@@ -69,25 +72,30 @@ in {
   networking.interfaces.br0 = { useDHCP = true; macAddress = "ac:87:a3:11:4b:b0"; };
   networking.interfaces.enp4s0f0.useDHCP = false;
 
-  # the shared folders exist before syncthing fills them, and belong to latb
-  systemd.tmpfiles.rules = map (d: "d ${d} 0755 latb users -")
-    ([ "${home}/Sync" ] ++ lib.attrValues shares);
+  # the shared folders exist before syncthing fills them, and belong to latb. Not on the
+  # pools: an empty folder made there before the mount would be in its way.
+  systemd.tmpfiles.rules = lib.optionals (!onPools) (map (d: "d ${d} 0755 latb users -")
+    ([ "${root}/Sync" ] ++ lib.attrValues shares));
 
   systemd.services."vm-${name}" = {
     description = "define and start the VM ${name}";
     wantedBy = [ "multi-user.target" ];
     requires = [ "libvirtd.service" ];
-    after = [ "libvirtd.service" "network-online.target" "systemd-tmpfiles-setup.service" ];
+    after = [ "libvirtd.service" "network-online.target" "systemd-tmpfiles-setup.service" ]
+      ++ lib.optional onPools "zfs-mount.service";
     wants = [ "network-online.target" ];
-    path = [ config.virtualisation.libvirtd.package pkgs.gnugrep ];
+    path = [ config.virtualisation.libvirtd.package pkgs.gnugrep pkgs.util-linux ];
     serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
     script = ''
       if [ ! -e ${disk} ]; then
         echo "no disk yet: ${disk}"
         exit 0
       fi
-      virsh define ${domain}
-      virsh autostart ${name}
+      ${lib.optionalString onPools ''
+        # without the pools the VM would work in empty folders
+        mountpoint -q ${root} || { echo "${root} is not mounted"; exit 1; }
+      ''}virsh define ${domain}
+      virsh autostart ${lib.optionalString onPools "--disable "}${name}
       virsh list --name | grep -qx ${name} || virsh start ${name}
     '';
   };
