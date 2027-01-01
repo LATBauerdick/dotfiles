@@ -1,4 +1,4 @@
-# clutter as a systemd service on uvm, imported by uvm.nix. It runs what `nix build`
+# clutter as a systemd service, imported by uvm.nix and uvm2.nix. It runs what `nix build`
 # left in ~/clutter/result, so a new version
 # is: nix build, then sudo systemctl restart clutter. No NixOS rebuild.
 #
@@ -6,9 +6,10 @@
 # live = true:  the real one on 8080 with ~/Sync/clutter. ONLY after clutter on lmini is
 #               stopped: two servers would both write plays, marks and stores. Before that:
 #               real tokens in tok.json, clutter.env, tidal-session.json moved in.
+# lima: the folders are mounted by lima-init, not from fileSystems.
+{ live, lima }:
 { lib, pkgs, ... }:
 let
-  live = true;
   home = "/home/latb";
   dir = "${home}/clutter";
   data = "${home}/Sync/clutter"; # the live data, a folder of the Mac's
@@ -18,8 +19,8 @@ in {
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     # lima-init mounts the Mac's folders, at boot and again after a `make switch`
-    after = [ "network-online.target" "lima-init.service" ];
-    partOf = lib.optionals live [ "lima-init.service" ];
+    after = [ "network-online.target" ] ++ lib.optionals lima [ "lima-init.service" ];
+    partOf = lib.optionals (live && lima) [ "lima-init.service" ];
     unitConfig.ConditionPathExists = "${dir}/result/bin/clutter";
     startLimitIntervalSec = 0; # keep trying, e.g. until the folder is there
 

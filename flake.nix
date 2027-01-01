@@ -145,6 +145,23 @@
       };
     };
 
+    # The same VM on umac, an Intel machine, under libvirt: to replace uvm.
+    nixosConfigurations.uvm2 = mkMachine "uvm2" {
+      nixpkgs = nixpkgs;
+      home-manager = home-manager;
+      system = "x86_64-linux";
+      user   = "latb";
+      extraModules = [{
+        home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
+        home-manager.users.latb.services.rex.enable = true;
+        home-manager.users.latb.programs.rex.sshGuard = false;
+      }];
+      extraSpecialArgs = { # pass arguments
+        withGUI = false;
+        isDesktop = true;
+      };
+    };
+
     nixosConfigurations.fmini = mkMachine "fmini" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;

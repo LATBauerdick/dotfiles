@@ -10,6 +10,7 @@
 let
   hostname = "umac";
 in {
+  imports = [ ./uvm2-host.nix ];
   system.stateVersion = "26.11";
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -25,7 +26,7 @@ in {
 
   # Ethernet only: the Wi-Fi chip needs Broadcom's unmaintained driver
   networking.hostName = hostname;
-  networking.useDHCP = true;
+  networking.useDHCP = false; # br0 has the address, see uvm2-host.nix
   networking.firewall.enable = true;
 
   # Join once by hand: sudo tailscale up. No exit node and no routes here, umini has them.
@@ -44,8 +45,7 @@ in {
   };
   boot.kernel.sysctl."fs.inotify.max_user_watches" = 204800;
 
-  # for the VM
-  virtualisation.libvirtd.enable = true;
+  # the VM itself: uvm2-host.nix
   users.users.latb.extraGroups = [ "libvirtd" ];
 
   users.users.latb.linger = true; # Rex server (flake.nix) runs without a login
