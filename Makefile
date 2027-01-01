@@ -56,10 +56,17 @@ ADD_FONTS = @for f in $(STORE_FONTS); do \
 	  if [ -f "$(FONTS_DIR)/$$f" ]; then nix-store --add-fixed sha256 "$(FONTS_DIR)/$$f" >/dev/null; \
 	  else echo "warning: $(FONTS_DIR)/$$f missing - its font package will not build" >&2; fi; done
 
+# ltop only: a tool from a private repo. Not a flake input, because the rebuild
+# runs as root, which has no GitHub key; this runs as the user, in the user's nix
+# profile. Installs once; update with  nix profile upgrade kobo-book-downloader
+KOBO_REPO := git+ssh://git@github.com/LATBauerdick/kobo-book-downloader
+ADD_KOBO = @if [ "$(DARWIN_TARGET)" = ltop ] && ! command -v kobo-book-downloader >/dev/null && [ ! -x "$$HOME/.nix-profile/bin/kobo-book-downloader" ]; then nix profile add "$(KOBO_REPO)" || echo "warning: kobo-book-downloader not installed (GitHub key or network?)" >&2; fi
+
 darwin:
 	$(NO_INTEL_MAC)
 	$(ADD_FONTS)
 	sudo darwin-rebuild switch --flake ".#$(DARWIN_TARGET)"
+	$(ADD_KOBO)
 
 # The same configs without nix (users/user/links.txt), CLI tools via mise.
 # Re-runnable; see lite/install.sh.
