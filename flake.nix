@@ -127,7 +127,7 @@
 
     # Headless VM under Lima on an Apple Silicon Mac; Mac side machines/uvm.yaml.
     # Rebuild with `make switch`, see machines/uvm.nix.
-    nixosConfigurations.uvm = mkMachine "uvm" {
+    nixosConfigurations.uvm-lima = mkMachine "uvm-lima" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;
       system = "aarch64-linux";
@@ -145,8 +145,8 @@
       };
     };
 
-    # The same VM on umac, an Intel machine, under libvirt: to replace uvm.
-    nixosConfigurations.uvm2 = mkMachine "uvm2" {
+    # The same VM on umac, an Intel machine, under libvirt.
+    nixosConfigurations.uvm = mkMachine "uvm" {
       nixpkgs = nixpkgs;
       home-manager = home-manager;
       system = "x86_64-linux";

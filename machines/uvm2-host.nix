@@ -1,4 +1,4 @@
-# umac's side of the VM uvm2 (guest: machines/uvm2.nix, hardware/uvm2.nix).
+# umac's side of the VM uvm, which libvirt calls uvm2 (guest: machines/uvm.nix, hardware/uvm.nix).
 # The disk is made once by hand, see ~/Notes/Claude/2026-12-31-uvm-to-umac.md; without it
 # the service does nothing. A change here reaches the VM when it is shut down and started.
 { config, lib, pkgs, ... }:

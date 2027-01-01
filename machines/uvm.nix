@@ -1,35 +1,37 @@
-# uvm: headless NixOS VM for Claude Code (and later clutter) on whichever Apple
-# Silicon Mac runs it; pilot on ftop, 2026-12-21. The Mac side is uvm.yaml.
-# Plan: ~/Notes/Claude/2026-12-21-nixos-vm-on-ftop-pilot-plan.md
-#
-# Rebuild with `make switch`, not a bare `nixos-rebuild switch`: that unmounts the
-# Mac's folders, and the Makefile remounts them (REMOUNT there). They are gone for
-# about a second, so stop whatever works in them first.
-{ ... }:
-let
-  hostname = "uvm";
-in {
+# uvm: the VM for Claude Code and clutter on umac (libvirt), since 2026-12-31. Before, it
+# ran on ftop: uvm-lima.nix. The host's side is uvm2-host.nix; libvirt still calls it uvm2.
+# Plan: ~/Notes/Claude/2026-12-31-uvm-to-umac.md
+{ pkgs, ... }:
+{
   imports = [
     ./claude-vm.nix
-    (import ./clutter.nix { live = true; lima = true; })
+    (import ./clutter.nix { live = true; lima = false; })
   ];
-  system.stateVersion = "26.05"; # release of the image it was installed from
+  system.stateVersion = "26.11";
 
-  networking.hostName = hostname;
+  networking.hostName = "uvm";
+  networking.useDHCP = true; # on the home LAN through umac's bridge
 
-  # Join once by hand: sudo tailscale up
-  # accept-dns off: names go to Lima's resolver, which asks the Mac, and the Mac
-  # knows both the .local names on the LAN and the tailnet.
+  # Join once from the console: sudo tailscale up --ssh --qr
+  # Tailscale SSH is the only way in besides umac's `virsh console`.
   services.tailscale.enable = true;
-  services.tailscale.extraSetFlags = [ "--ssh" "--accept-dns=false" ];
+  services.tailscale.extraSetFlags = [ "--ssh" ];
+  services.openssh.enable = false;
 
-  # Lima itself logs in through sshd (key only, port forwarded to the Mac's
-  # loopback). latb has an empty initial password, so no password logins.
-  services.openssh = {
-    enable = true;
-    settings.PasswordAuthentication = false;
-    settings.KbdInteractiveAuthentication = false;
-    settings.PermitRootLogin = "no";
-  };
-  security.sudo.wheelNeedsPassword = false; # lima needs it
+  # the players' .local names, which on ftop the Mac looks up
+  services.avahi = { enable = true; nssmdns4 = true; };
+
+  # sudo asks for the password here, unlike in uvm-lima, where Lima needs it without;
+  # Claude works in this VM. Only clutter's service goes without.
+  security.sudo.extraRules = [{
+    users = [ "latb" ];
+    commands = map (verb: {
+      command = "/run/current-system/sw/bin/systemctl ${verb} clutter";
+      options = [ "NOPASSWD" ];
+    }) [ "restart" "stop" "start" ];
+  }];
+
+  zramSwap.enable = true;
+  # so that `virsh shutdown` and umac's own shutdown end it cleanly
+  services.qemuGuest.enable = true;
 }

@@ -1,5 +1,5 @@
 # What the VMs for Claude Code and clutter have in common, wherever they run:
-# uvm (Lima on a Mac) and uvm2 (libvirt on umac). Imported by both.
+# uvm (libvirt on umac) and uvm-lima (Lima on a Mac, retired). Imported by both.
 { pkgs, ... }:
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

@@ -1,4 +1,4 @@
-# clutter as a systemd service, imported by uvm.nix and uvm2.nix. It runs what `nix build`
+# clutter as a systemd service, imported by uvm.nix and uvm-lima.nix. It runs what `nix build`
 # left in ~/clutter/result, so a new version
 # is: nix build, then sudo systemctl restart clutter. No NixOS rebuild.
 #
@@ -21,6 +21,7 @@ in {
     # lima-init mounts the Mac's folders, at boot and again after a `make switch`
     after = [ "network-online.target" ] ++ lib.optionals lima [ "lima-init.service" ];
     partOf = lib.optionals (live && lima) [ "lima-init.service" ];
+    unitConfig.RequiresMountsFor = lib.optionals (live && !lima) [ data "${home}/Sync/AlbumsPlayed" ];
     unitConfig.ConditionPathExists = "${dir}/result/bin/clutter";
     startLimitIntervalSec = 0; # keep trying, e.g. until the folder is there
 

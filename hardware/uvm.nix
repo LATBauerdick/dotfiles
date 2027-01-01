@@ -1,33 +1,30 @@
-# NixOS guest under Lima on an Apple Silicon Mac (machines/uvm.yaml). Boot and
-# disk layout follow the nixos-lima image (its lima.nix, v0.2.2); the lima
-# module itself (lima-init, guest agent) is added in flake.nix.
-{ modulesPath, pkgs, lib, ... }:
-{
-  imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-
-  # lima-init: creates the user and authorized_keys on first boot, and writes
-  # the mounts of uvm.yaml into /etc/fstab at every boot.
-  services.lima.enable = true;
-  # lima-init adds the user imperatively; a rebuild must not remove it.
-  users.mutableUsers = true;
-
-  boot.kernelParams = [ "console=tty0" ];
-  boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.loader.grub = {
-    device = "nodev";
-    efiSupport = true;
-    efiInstallAsRemovable = true;
+# NixOS guest under libvirt on umac (machines/uvm2-host.nix). disk-image.nix gives the
+# file systems, the boot loader and `system.build.image`, the disk it is started from:
+#   nix build .#nixosConfigurations.uvm.config.system.build.image
+{ modulesPath, lib, ... }:
+let
+  share = tag: {
+    device = tag;
+    fsType = "virtiofs";
+    options = [ "nofail" "nosuid" "nodev" ];
   };
-  fileSystems."/boot" = {
-    device = lib.mkForce "/dev/vda1"; # /dev/disk/by-label/ESP
-    fsType = "vfat";
-  };
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/nixos";
-    autoResize = true;
-    fsType = "ext4";
-    options = [ "noatime" "nodiratime" "discard" ];
-  };
+in {
+  imports = [
+    (modulesPath + "/profiles/qemu-guest.nix")
+    (modulesPath + "/virtualisation/disk-image.nix")
+  ];
 
-  nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
+  boot.kernelParams = [ "console=ttyS0,115200" ];
+  boot.loader.systemd-boot.configurationLimit = 5; # the image's boot partition is small
+  fileSystems."/boot".options = [ "fmask=0077" "dmask=0077" ];
+  services.fstrim.enable = true;
+
+  # Only these folders of umac, never its whole home: this list and the one in
+  # uvm2-host.nix are the VM's boundary.
+  fileSystems."/home/latb/Notes" = share "notes";
+  fileSystems."/home/latb/aiws" = share "aiws";
+  fileSystems."/home/latb/Sync/clutter" = share "clutter";
+  fileSystems."/home/latb/Sync/AlbumsPlayed" = share "albums";
+
+  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 }
