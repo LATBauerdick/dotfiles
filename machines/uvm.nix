@@ -31,6 +31,10 @@
     }) [ "restart" "stop" "start" ];
   }];
 
+  # clutter's update-json and the workspace scripts start with #!/bin/bash, which NixOS
+  # doesn't have; on ftop it was there, and without it clutter's refreshes failed
+  systemd.tmpfiles.rules = [ "L+ /bin/bash - - - - ${pkgs.bash}/bin/bash" ];
+
   zramSwap.enable = true;
   # so that `virsh shutdown` and umac's own shutdown end it cleanly
   services.qemuGuest.enable = true;
